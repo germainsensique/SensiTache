@@ -436,6 +436,26 @@
   .va-draft.va-warn{border-color:rgba(232,129,58,.6);}
   .va-obj{font-size:13px;margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(31,169,113,.1);}
   .va-obj.warn{background:rgba(232,129,58,.12);color:#F0A46B;}
+  .ex-ov.ex-ov-full{padding:0;}
+  .ex-sheet.ex-full{width:100%;max-width:980px;min-height:100%;border-radius:0;border-top:none;border-bottom:none;padding-top:0;}
+  .ex-sheet.ex-full .ex-head{padding-top:14px;}
+  .ent-sticky{position:sticky;top:0;z-index:6;background:var(--bg-main);padding:10px 0 8px;margin:0 0 12px;border-bottom:1px solid var(--border-soft);}
+  .ent-intent{border-left:4px solid var(--urgent);background:rgba(232,129,58,.14);border-radius:8px;padding:8px 11px;font-size:14px;line-height:1.4;}
+  .ent-nav{display:flex;gap:5px;overflow-x:auto;margin-top:8px;scrollbar-width:none;}
+  .ent-nav::-webkit-scrollbar{display:none;}
+  .ent-chip{flex-shrink:0;border:1px solid var(--border-soft);background:var(--bg-card);color:var(--text-sub);border-radius:20px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit;}
+  .ent-chip.on{background:var(--accent);color:var(--bg-app);border-color:var(--accent);font-weight:700;}
+  .ent-step{scroll-margin-top:110px;}
+  .ent-item{position:relative;border:1px solid var(--border-soft);border-radius:9px;padding:8px 38px 8px 10px;margin-bottom:8px;background:var(--bg-app);display:flex;flex-direction:column;gap:6px;}
+  .ent-item textarea,.ent-item input{width:100%;border:1px solid var(--border-soft);border-radius:8px;padding:7px 9px;background:var(--bg-card);color:var(--text-main);font-size:13.5px;font-family:inherit;line-height:1.45;resize:vertical;}
+  .ent-del{position:absolute;top:6px;right:4px;}
+  .ent-fait{display:flex;gap:8px;align-items:flex-start;}
+  .ent-fait .ent-date{width:110px;flex-shrink:0;}
+  .ent-fait > div{display:flex;flex-direction:column;gap:6px;}
+  .ent-q{font-weight:600;}
+  .ent-say{font-size:14px;}
+  .ent-reminder{font-size:12.5px;padding:7px 10px;border-radius:8px;background:rgba(58,160,214,.12);color:#9CCFEA;margin-bottom:8px;}
+  @media (max-width:640px){ .ent-fait{flex-direction:column;} .ent-fait .ent-date{width:100%;} }
   @media (max-width:640px){
     .ex-ov{padding:0;}
     .ex-sheet{border-radius:0;border:none;min-height:100%;padding:14px 14px 30px;}
@@ -530,7 +550,10 @@
       <div class="field-row">
         <div class="field-label">🤝 Échanges &amp; méthodes</div>
         <div id="exList"></div>
-        <button class="btn small" id="btnAddExchange" style="width:100%;justify-content:center;">+ Utiliser une méthode (DESC, oui/non, intention…)</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn small" id="btnAddExchange" style="flex:1;justify-content:center;">+ Utiliser une méthode (DESC, entretien…)</button>
+          <button class="btn small" id="btnImportExchange" title="Importer un entretien préparé">📥 Importer</button>
+        </div>
       </div>
 
       <div class="field-row">
@@ -8019,11 +8042,12 @@ function exSummary(ex){
   if(ex.type==="intention") return (d.intention ? "Fil rouge : "+d.intention : "Intention à poser") + who;
   if(ex.type==="pression") return (d.situation || "Situation à décrire") + who;
   if(ex.type==="ecoute") return (d.demande ? "Demande : "+d.demande : "Notes d'écoute") + who;
+  if(ex.type==="entretien") return (d.subject || "Entretien") + who;
   if(ex.type==="deleguer"){ const nx = (d.controles||[]).filter(k=> k.date && k.etat!=="ok").sort((a,b)=> a.date.localeCompare(b.date))[0]; return (d.resultat || "Résultat à préciser") + who + (nx ? " · 🔎 "+exFrDate(nx.date) : ""); }
   return "";
 }
 function exTaskIntention(t){
-  const it = (t.exchanges||[]).find(e=> e.type==="intention" && e.data && String(e.data.intention||"").trim());
+  const it = (t.exchanges||[]).find(e=> (e.type==="intention" || e.type==="entretien") && e.data && String(e.data.intention||"").trim());
   if(it) return it.data.intention.trim();
   const pr = (t.exchanges||[]).find(e=> e.type==="pression" && e.data && String(e.data.intention||"").trim());
   return pr ? pr.data.intention.trim() : "";
@@ -8226,7 +8250,9 @@ function renderExchangeEditor(){
   const def = EX_TYPES[ex.type];
   const ov = document.getElementById("exOverlay");
   const keepScroll = ov ? ov.scrollTop : 0;
-  const fil = ex.type!=="intention" ? exTaskIntention(t) : "";
+  const fil = (ex.type!=="intention" && ex.type!=="entretien") ? exTaskIntention(t) : "";
+  sheet.classList.toggle("ex-full", ex.type==="entretien");
+  if(ov) ov.classList.toggle("ex-ov-full", ex.type==="entretien");
   let body = "";
   if(ex.type==="desc") body = exBodyDesc(ex);
   else if(ex.type==="ouinon") body = exBodyOuiNon(ex);
@@ -8234,6 +8260,7 @@ function renderExchangeEditor(){
   else if(ex.type==="pression") body = exBodyPression(ex);
   else if(ex.type==="ecoute") body = exBodyEcoute(ex);
   else if(ex.type==="deleguer") body = exBodyDeleg(ex);
+  else if(ex.type==="entretien") body = exBodyEntretien(ex);
   sheet.innerHTML = `
     <div class="ex-head">
       <span style="font-size:22px;">${def.icon}</span>
@@ -8618,7 +8645,8 @@ function exWire(sheet){
     const cur = String(exGetPath(ex.data, key)||"").trim();
     if(cur && ex.data["_gen_"+key] !== cur && !confirm("Remplacer le texte actuel (et tes retouches) par une nouvelle version ?")) return;
     if(key==="mail") ex.data.mailObjet = ex.data.subject ? "Point sur "+exLowerFirst(exNoDot(ex.data.subject)) : "Faisons le point";
-    const text = key==="mail" ? exGenDescMail(ex) : key!=="out" ? exGenAfter(ex) : (ex.type==="deleguer" ? exGenDeleg(ex) : exGenOuiNon(ex));
+    if(key==="entMail") ex.data.entObjet = "Compte rendu de notre échange"+(ex.data.date ? " du "+exFrDate(ex.data.date) : "")+(ex.data.subject ? " : "+exLowerFirst(exNoDot(ex.data.subject)) : "");
+    const text = key==="entMail" ? exGenEntretienMail(ex) : key==="mail" ? exGenDescMail(ex) : key!=="out" ? exGenAfter(ex) : (ex.type==="deleguer" ? exGenDeleg(ex) : exGenOuiNon(ex));
     exSetPath(ex.data, key, text); ex.data["_gen_"+key] = text;
     exTouch(); renderExchangeEditor();
   }));
@@ -8929,6 +8957,7 @@ function exGenDeleg(ex){
 }
 function exWireExtra(sheet){
   const {t, ex} = exCur(); if(!ex) return;
+  exWireEntretien(sheet);
   const delegBtn = sheet.querySelector("#exOuiToDeleg");
   if(delegBtn) delegBtn.addEventListener("click", ()=>{
     const cur = exCur(); if(!cur.ex) return;
@@ -10116,6 +10145,299 @@ async function triObjectives(g){
     if(text){ snapshot(); collabSetObjective(c, vaCap(text)); vaUi({}); await vaSpeak("Objectif enregistré."); }
   }
 }
+
+/* =========================================================
+   ENTRETIEN : annoncer une décision, écouter, ouvrir une porte
+   Mode pleine page, intention collée en haut, étapes dans l'ordre,
+   compte rendu mail à la fin. Import par copier-coller d'un bloc texte.
+========================================================= */
+EX_TYPES.entretien = {icon:"🎙️", label:"Entretien", sub:"Annoncer une décision, écouter, ouvrir une porte"};
+EX_ORDER.unshift("entretien");
+EX_MEMOS.entretien = {title:"Entretien d'annonce : les pièges à éviter", text:
+"Ne pas négocier la décision pendant l'entretien : « J'entends que tu n'es pas d'accord. La décision est prise pour l'instant, et on a fixé ensemble ce qui permettra de la revoir. »\n"+
+"Ne pas débattre fait par fait : si un fait est contesté, je le note, je ne m'y enlise pas.\n"+
+"Rester sur mes faits, pas sur ce que d'autres ont dit de lui.\n"+
+"Pas de « toujours », « jamais », « tu es… » : des comportements et leur impact.\n"+
+"Pas de réponse à chaud à une objection forte : « Je vais y réfléchir, je te réponds d'ici… »\n"+
+"Silence = une respiration. Je reformule les faits ET les émotions.\n"+
+"À la fin, pas « C'est clair ? » mais « Qu'est-ce que tu retiens de notre échange ? »"};
+EX_MEMOS_FOR.entretien = ["entretien","ecoute"];
+
+const ENT_STEPS = [
+  {id:"entS1", n:1, t:"Annoncer"},
+  {id:"entS2", n:2, t:"Les faits"},
+  {id:"entS3", n:3, t:"Écouter"},
+  {id:"entS4", n:4, t:"Tenir et ouvrir"},
+  {id:"entS5", n:5, t:"Faire reformuler"},
+  {id:"entS6", n:6, t:"Compte rendu"}
+];
+function entDefaults(d){
+  d.faits = Array.isArray(d.faits) ? d.faits : [];
+  d.questions = Array.isArray(d.questions) ? d.questions : [];
+  d.objections = Array.isArray(d.objections) ? d.objections : [];
+  d.criteres = Array.isArray(d.criteres) ? d.criteres : [];
+  if(!d.reformQuestion) d.reformQuestion = "Qu'est-ce que tu retiens de notre échange ?";
+  if(!d.date) d.date = todayStr();
+  return d;
+}
+function entList(key, items, render, addLabel){
+  return `${items.map((it,i)=> `<div class="ent-item">${render(it,i)}<button type="button" class="btn small ghost ent-del" data-entdel="${key}.${i}" title="Retirer">✕</button></div>`).join("")}
+    <button type="button" class="btn small" data-entadd="${key}">${addLabel}</button>`;
+}
+function entTa(key, v, ph, rows, check){
+  return `<textarea data-k="${key}" rows="${rows||2}" placeholder="${exAttr(ph||"")}">${escapeHtml(v||"")}</textarea>${check?`<div class="ex-warn" data-warn="${key}" data-check="${check}"></div>`:""}`;
+}
+function exBodyEntretien(ex){
+  const d = entDefaults(ex.data);
+  const say = (txt)=> `<div class="ent-say">🗣️ ${escapeHtml(txt)}</div>`;
+  return `
+  <div class="ent-sticky" id="entSticky">
+    <div style="display:flex;gap:8px;align-items:flex-start;"><div class="ent-intent" style="flex:1;">🎯 <b>Fil rouge</b> : ${d.intention ? escapeHtml(d.intention) : "<i>pose ton intention ci-dessous</i>"}</div><button type="button" class="btn small ghost" id="entFullBtn" title="Plein écran">⛶</button></div>
+    <div class="ent-nav">${ENT_STEPS.map(s=> `<button type="button" class="ent-chip" data-entgo="${s.id}">${s.n}. ${s.t}</button>`).join("")}</div>
+  </div>
+
+  <div class="ex-sec">
+    <h3>Préparation</h3>
+    ${exWhoField("Avec qui ?")}
+    ${exField("subject","Le sujet",{type:"line", ph:"Ex. : retrait des échanges clients"})}
+    ${exField("date","Date de l'entretien",{type:"date"})}
+    ${exField("intention","🎯 Mon intention = mon fil rouge",{rows:2, ph:"Qu'il reparte en ayant compris pourquoi, et en sachant ce qui me fera changer d'avis."})}
+  </div>
+
+  <div class="ex-sec ent-step" id="entS1">
+    <h3><span class="ex-letter">1</span>Annoncer, dès le début</h3>
+    <div class="ex-f"><label>Ma phrase d'ouverture</label>${entTa("annonce", d.annonce, "Je t'ai demandé ce temps pour te parler de ma décision de…", 3)}</div>
+    <div class="ex-f"><label>La décision, en une phrase (reprise dans le compte rendu)</label>${entTa("decision", d.decision, "te retirer pour l'instant des échanges et de l'animation des réunions clients", 2)}</div>
+  </div>
+
+  <div class="ex-sec ent-step" id="entS2">
+    <h3><span class="ex-letter">2</span>Les faits, puis mon ressenti</h3>
+    <div class="ex-hint" style="margin:0 0 8px;">2 ou 3 faits : datés, observables, avec leur impact. Pas de « toujours », pas de « tu es… ».</div>
+    ${entList("faits", d.faits, (f,i)=> `
+      <div class="ent-fait">
+        <input type="text" data-k="faits.${i}.date" value="${exAttr(f.date||"")}" placeholder="Date" class="ent-date">
+        <div style="flex:1;min-width:0;">
+          ${entTa("faits."+i+".fait", f.fait, "Ce qui s'est passé, observable", 2, "opinion")}
+          ${entTa("faits."+i+".impact", f.impact, "L'impact (client, entreprise, collègues)", 2)}
+        </div>
+      </div>`, "+ Ajouter un fait")}
+    <div class="ex-f"><label>Mon ressenti, en « je »</label>${entTa("ressenti", d.ressenti, "Ça m'a inquiété pour…", 2, "accus")}</div>
+  </div>
+
+  <div class="ex-sec ent-step" id="entS3">
+    <h3><span class="ex-letter">3</span>Écouter</h3>
+    <div class="ent-reminder">Silence = une respiration · je le laisse finir · je reformule les faits ET les émotions</div>
+    <div class="ex-f"><label>Mes questions, et ce qu'il répond</label>
+      ${entList("questions", d.questions, (q,i)=> `
+        <input type="text" data-k="questions.${i}.q" value="${exAttr(q.q||"")}" placeholder="Ma question" class="ent-q">
+        ${entTa("questions."+i+".r", q.r, "Ce qu'il répond", 2)}`, "+ Ajouter une question")}
+    </div>
+    <div class="ex-f"><label>Mes reformulations : les faits</label>${entTa("reformFaits", d.reformFaits, "Si je te comprends bien, …", 2)}</div>
+    <div class="ex-f"><label>Mes reformulations : les émotions</label>${entTa("reformEmotions", d.reformEmotions, "Tu as le sentiment que… et c'est injuste pour toi.", 2)}</div>
+    <div class="ex-f"><label>Ce qu'il dit d'autre (notes libres)</label>${entTa("notes", d.notes, "", 3)}</div>
+    <div class="ex-f"><label>Ce que je retiens de son point de vue (repris dans le compte rendu)</label>${entTa("pointDeVue", d.pointDeVue, "", 2)}</div>
+  </div>
+
+  <div class="ex-sec ent-step" id="entS4">
+    <h3><span class="ex-letter">4</span>Tenir la décision et ouvrir la porte</h3>
+    <div class="ex-f"><label>S'il insiste : ma phrase pour tenir</label>${entTa("tenue", d.tenue, "J'entends que tu n'es pas d'accord. La décision est prise pour l'instant…", 2)}</div>
+    <div class="ex-f"><label>Objections possibles, et ma réponse</label>
+      ${entList("objections", d.objections, (o,i)=> `
+        ${entTa("objections."+i+".o", o.o, "S'il dit…", 2)}
+        ${entTa("objections."+i+".r", o.r, "Je réponds…", 2)}`, "+ Ajouter une objection")}
+    </div>
+    <div class="ex-f"><label>Ce qui me fera changer d'avis (critères observables)</label>
+      ${entList("criteres", d.criteres, (c,i)=> `<input type="text" data-k="criteres.${i}" value="${exAttr(typeof c==="string"?c:"")}" placeholder="Critère observable" class="ent-q">`, "+ Ajouter un critère")}
+    </div>
+    <div class="ex-f"><label>L'accompagnement proposé</label>${entTa("accompagnement", d.accompagnement, "Binôme, formation, préparation des réunions avec moi…", 2)}</div>
+    ${exField("pointDate","Date du prochain point",{type:"date"})}
+  </div>
+
+  <div class="ex-sec ent-step" id="entS5">
+    <h3><span class="ex-letter">5</span>Faire reformuler</h3>
+    <div class="ex-f"><label>Ma question (pas « C'est clair ? »)</label><input type="text" data-k="reformQuestion" value="${exAttr(d.reformQuestion||"")}"></div>
+    <div class="ex-f"><label>Ce qu'il a reformulé</label>${entTa("retenu", d.retenu, "", 3)}</div>
+    <label class="ex-check"><input type="checkbox" data-k="reformOk" ${d.reformOk?"checked":""}> Sa reformulation correspond à ce que j'ai dit</label>
+  </div>
+
+  <div class="ex-sec ex-out ent-step" id="entS6">
+    <h3><span class="ex-letter">6</span>📝 Compte rendu à envoyer</h3>
+    <label class="ex-check" style="margin:0 0 8px;"><input type="checkbox" data-k="vous" ${d.vous?"checked":""}> Vouvoyer</label>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+      <button type="button" class="btn small primary" data-gen="entMail">Générer le mail</button>
+      <button type="button" class="btn small" data-ai="entMail">✨ Améliorer avec l'IA</button>
+    </div>
+    <div class="ex-f"><label>Objet</label><div style="display:flex;gap:6px;"><input type="text" data-k="entObjet" value="${exAttr(d.entObjet||"")}" style="flex:1;"><button type="button" class="btn small" data-copy="entObjet">Copier</button></div></div>
+    <div class="ex-f"><label>Corps du mail</label><textarea data-k="entMail" rows="14" class="ex-outtext" placeholder="Clique sur « Générer le mail » : il reprend la décision, les faits, ce que tu as entendu, les critères d'évolution, l'accompagnement et la date du prochain point.">${escapeHtml(d.entMail||"")}</textarea></div>
+    <button type="button" class="btn small" data-copy="entMail">Copier le corps du mail</button>
+  </div>`;
+}
+function exGenEntretienMail(ex){
+  const d = entDefaults(ex.data), vous = !!d.vous;
+  const V = (tu, vo)=> vous ? vo : tu;
+  const first = exFirstName(d.who);
+  const L = [first ? "Bonjour "+first+"," : "Bonjour,", ""];
+  L.push("Merci pour notre échange"+(d.date ? " du "+exFrDateLong(d.date) : "")+". Comme convenu, je "+V("te","vous")+" fais un point écrit de ce que nous nous sommes dit.");
+  if(d.decision) L.push("", "Comme je "+V("te","vous")+" l'ai expliqué, j'ai pris la décision de "+exLowerFirst(exNoDot(d.decision))+".");
+  const faits = d.faits.filter(f=> String(f.fait||"").trim());
+  if(faits.length){
+    L.push("", "Cette décision s'appuie sur les faits suivants :");
+    faits.forEach(f=> L.push("- "+(f.date ? String(f.date).trim()+" : " : "")+exNoDot(f.fait)+(f.impact ? " ("+exLowerFirst(exNoDot(f.impact))+")" : "")+"."));
+  }
+  if(d.pointDeVue) L.push("", V("J'ai entendu ton point de vue : ","J'ai entendu votre point de vue : ")+exLowerFirst(exSentence(d.pointDeVue)));
+  const crit = d.criteres.map(c=> String(c||"").trim()).filter(Boolean);
+  if(crit.length || d.accompagnement || d.pointDate){
+    L.push("", "Cette décision est prise pour l'instant et pourra évoluer.");
+    if(crit.length){ L.push("Ce que nous avons convenu :"); crit.forEach(c=> L.push("- "+exNoDot(c)+".")); }
+    if(d.accompagnement) L.push(V("Pour t'accompagner : ","Pour vous accompagner : ")+exLowerFirst(exSentence(d.accompagnement)));
+    if(d.pointDate) L.push("Nous referons le point le "+exFrDateLong(d.pointDate)+".");
+  }
+  L.push("", V("Merci pour ton écoute et pour cet échange. Je reste disponible si tu as besoin d'en reparler.","Merci pour votre écoute et pour cet échange. Je reste disponible si vous avez besoin d'en reparler."), "", "Bonne journée,");
+  return L.join("\n");
+}
+
+/* ----- câblage spécifique (listes, navigation, collant) ----- */
+function exWireEntretien(sheet){
+  const {ex} = exCur(); if(!ex || ex.type!=="entretien") return;
+  sheet.querySelectorAll("[data-entadd]").forEach(b=> b.addEventListener("click", ()=>{
+    const k = b.dataset.entadd, d = entDefaults(ex.data);
+    if(k==="faits") d.faits.push({date:"", fait:"", impact:""});
+    else if(k==="questions") d.questions.push({q:"", r:""});
+    else if(k==="objections") d.objections.push({o:"", r:""});
+    else if(k==="criteres") d.criteres.push("");
+    exTouch(); renderExchangeEditor();
+  }));
+  sheet.querySelectorAll("[data-entdel]").forEach(b=> b.addEventListener("click", ()=>{
+    const [k, i] = b.dataset.entdel.split(".");
+    const arr = entDefaults(ex.data)[k]; if(!Array.isArray(arr)) return;
+    arr.splice(Number(i), 1); exTouch(); renderExchangeEditor();
+  }));
+  // Les zones de texte s'agrandissent pour tout afficher (lecture facile pendant l'entretien)
+  const grow = ta=>{ ta.style.height = "auto"; ta.style.height = (ta.scrollHeight+2)+"px"; };
+  sheet.querySelectorAll("textarea:not(.ex-outtext)").forEach(ta=>{ grow(ta); ta.addEventListener("input", ()=> grow(ta)); });
+  sheet.querySelectorAll("[data-entgo]").forEach(b=> b.addEventListener("click", ()=>{
+    const target = sheet.querySelector("#"+b.dataset.entgo); const ov = document.getElementById("exOverlay");
+    const sticky = sheet.querySelector("#entSticky");
+    if(target && ov) ov.scrollTo({top: target.offsetTop - (sticky ? sticky.offsetHeight : 0) - 8, behavior:"smooth"});
+  }));
+  // L'intention collée en haut se met à jour pendant la saisie
+  const it = sheet.querySelector('[data-k="intention"]');
+  if(it) it.addEventListener("input", ()=>{ const el = sheet.querySelector(".ent-intent"); if(el) el.innerHTML = "🎯 <b>Fil rouge</b> : "+(it.value.trim() ? escapeHtml(it.value.trim()) : "<i>pose ton intention ci-dessous</i>"); });
+  // Étape en cours surlignée
+  const ov = document.getElementById("exOverlay");
+  if(ov && !ov._entScroll){
+    ov._entScroll = true;
+    ov.addEventListener("scroll", ()=>{
+      const sh = document.getElementById("exSheet"); if(!sh) return;
+      const sticky = sh.querySelector("#entSticky"); if(!sticky) return;
+      const y = ov.scrollTop + sticky.offsetHeight + 20;
+      let cur = null;
+      ENT_STEPS.forEach(s=>{ const el = sh.querySelector("#"+s.id); if(el && el.offsetTop <= y) cur = s.id; });
+      sh.querySelectorAll("[data-entgo]").forEach(c=> c.classList.toggle("on", c.dataset.entgo===cur));
+    }, {passive:true});
+  }
+  const full = sheet.querySelector("#entFullBtn");
+  if(full) full.addEventListener("click", ()=>{
+    try{
+      if(document.fullscreenElement) document.exitFullscreen();
+      else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+    }catch(e){}
+  });
+}
+
+/* ----- import d'un bloc texte ----- */
+const ENT_KEYS = {
+  "AVEC":"who","SUJET":"subject","DATE":"date","INTENTION":"intention","ANNONCE":"annonce","DECISION":"decision","DÉCISION":"decision",
+  "FAIT":"faits","RESSENTI":"ressenti","QUESTION":"questions","OBJECTION":"objections","TENUE":"tenue","CRITERE":"criteres","CRITÈRE":"criteres",
+  "ACCOMPAGNEMENT":"accompagnement","POINT":"pointDate","REFORMULER":"reformQuestion"
+};
+function entParseDate(s){
+  s = String(s||"").trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(m) return s;
+  m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);
+  if(m){ const y = m[3].length===2 ? "20"+m[3] : m[3]; return y+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"); }
+  return "";
+}
+function entParseImport(text){
+  const d = {faits:[], questions:[], objections:[], criteres:[]};
+  let last = null; // {key, index, sub}
+  const lines = String(text||"").replace(/\r/g,"").split("\n");
+  let found = 0;
+  lines.forEach(raw=>{
+    const line = raw.replace(/\s+$/,"");
+    if(!line.trim() || /^#\s*ENTRETIEN/i.test(line.trim())) return;
+    const m = line.match(/^\s*([A-ZÉÈ]+)\s*:\s*(.*)$/);
+    const key = m && ENT_KEYS[m[1].toUpperCase()];
+    if(key){
+      found++;
+      const v = m[2].trim();
+      if(key==="faits"){
+        const p = v.split("|").map(x=> x.trim());
+        let f;
+        if(p.length>=3) f = {date:p[0], fait:p[1], impact:p.slice(2).join(" | ")};
+        else if(p.length===2) f = {date:p[0], fait:p[1], impact:""};
+        else f = {date:"", fait:p[0], impact:""};
+        d.faits.push(f); last = {key, i:d.faits.length-1, sub: p.length>=3 ? "impact" : "fait"};
+      } else if(key==="questions"){ d.questions.push({q:v, r:""}); last = {key, i:d.questions.length-1, sub:"q"}; }
+      else if(key==="objections"){
+        const p = v.split(/\s*=>\s*/);
+        d.objections.push({o:p[0]||"", r:p.slice(1).join(" => ")||""}); last = {key, i:d.objections.length-1, sub: p.length>1 ? "r" : "o"};
+      } else if(key==="criteres"){ d.criteres.push(v); last = {key, i:d.criteres.length-1}; }
+      else if(key==="pointDate" || key==="date"){ d[key] = entParseDate(v) || v; last = null; }
+      else { d[key] = v; last = {key}; }
+    } else if(last){
+      // ligne de suite : on l'ajoute au champ précédent
+      const add = s=> (s ? s+"\n" : "")+line.trim();
+      if(last.key==="faits") d.faits[last.i][last.sub] = add(d.faits[last.i][last.sub]);
+      else if(last.key==="questions") d.questions[last.i].q = add(d.questions[last.i].q);
+      else if(last.key==="objections") d.objections[last.i][last.sub] = add(d.objections[last.i][last.sub]);
+      else if(last.key==="criteres") d.criteres[last.i] = add(d.criteres[last.i]);
+      else d[last.key] = add(d[last.key]);
+    }
+  });
+  if(d.date && !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) delete d.date;
+  if(d.pointDate && !/^\d{4}-\d{2}-\d{2}$/.test(d.pointDate)) delete d.pointDate;
+  return found ? d : null;
+}
+function showEntretienImport(t){
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.style.background = "rgba(10,11,14,.55)";
+  overlay.innerHTML = `<div class="modal" style="width:560px;max-width:94vw;">
+    <h2>📥 Importer un entretien</h2>
+    <p style="font-size:12.5px;color:var(--text-sub);margin:0 0 8px;">Colle ici le bloc préparé (il commence par <b>#ENTRETIEN</b>). Tout sera rangé dans les bonnes étapes.</p>
+    <textarea id="entImportText" rows="12" style="width:100%;border:1px solid var(--border-soft);border-radius:8px;padding:8px 10px;background:var(--bg-app);color:var(--text-main);font-size:13px;font-family:inherit;"></textarea>
+    <div id="entImportErr" class="ex-warn"></div>
+    <div class="modal-actions" style="margin-top:12px;">
+      <button class="btn ghost" id="entImportCancel">Annuler</button>
+      <button class="btn small" id="entImportPaste">📋 Coller</button>
+      <button class="btn primary" id="entImportGo">Importer</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  const ta = overlay.querySelector("#entImportText");
+  setTimeout(()=> ta.focus(), 50);
+  overlay.querySelector("#entImportCancel").addEventListener("click", ()=> overlay.remove());
+  overlay.addEventListener("click", e=>{ if(e.target===overlay) overlay.remove(); });
+  overlay.querySelector("#entImportPaste").addEventListener("click", async ()=>{
+    try{ ta.value = await navigator.clipboard.readText(); }catch(e){ overlay.querySelector("#entImportErr").textContent = "Collage automatique refusé par le navigateur : appuie longuement dans la zone et choisis « Coller »."; }
+  });
+  overlay.querySelector("#entImportGo").addEventListener("click", ()=>{
+    const parsed = entParseImport(ta.value);
+    if(!parsed){ overlay.querySelector("#entImportErr").textContent = "Je ne reconnais pas le format : vérifie que les lignes commencent par AVEC :, INTENTION :, FAIT :…"; return; }
+    overlay.remove();
+    const ex = createExchange(t, "entretien");
+    Object.assign(ex.data, parsed);
+    entDefaults(ex.data);
+    if(!ex.data.who) ex.data.who = exDefaultWho(t);
+    ex.updatedAt = Date.now();
+    t.updatedAt = Date.now(); saveData();
+    renderExchangeList(t);
+    openExchangeEditor(t.id, ex.id);
+    exToast("Entretien importé");
+  });
+}
+document.getElementById("btnImportExchange").addEventListener("click", ()=>{ const t = curTask(); if(t) showEntretienImport(t); });
 
 })();
 </script>
