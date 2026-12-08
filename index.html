@@ -229,6 +229,9 @@
   .pshape:hover .panchor, .pshape.selected .panchor, .panchor.forceShow{opacity:1;}
   .panchor.top{top:-6px;left:calc(50% - 6px);} .panchor.bottom{bottom:-6px;left:calc(50% - 6px);}
   .panchor.left{left:-6px;top:calc(50% - 6px);} .panchor.right{right:-6px;top:calc(50% - 6px);}
+  .attachtag{position:absolute; bottom:-10px; right:6px; z-index:5; font-size:10px; font-weight:700; padding:2px 7px; border-radius:20px; background:var(--bg-panel); border:1.5px solid rgba(0,0,0,.18); color:var(--text); white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.18);}
+  .pft-attach-row{display:flex; align-items:center; gap:4px; background:var(--bg-panel-2); border:1px solid var(--border-light); border-radius:6px; padding:3px 4px 3px 6px; margin-top:4px;}
+  .pft-attach-row .pft-aname{flex:1 1 auto; min-width:0; font-size:11.5px; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .collabtag{position:absolute; top:-10px; left:6px; z-index:5; font-size:10px; font-weight:700; padding:2px 7px; border-radius:20px; color:#fff; white-space:nowrap;}
   .desctag{position:absolute; top:-10px; right:6px; z-index:5; width:19px; height:19px; border-radius:50%; background:var(--bg-panel); border:1.5px solid rgba(0,0,0,.18); display:flex; align-items:center; justify-content:center; font-size:10px; box-shadow:0 1px 3px rgba(0,0,0,.18);}
   .durtag{position:absolute; bottom:-10px; left:50%; transform:translateX(-50%); z-index:5; font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; background:var(--bg-panel); border:1.5px solid rgba(0,0,0,.18); color:var(--text); white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.18);}
@@ -1392,6 +1395,27 @@ function cleanupTaskAttachments(task){
     attachDeleteLocal(a.id);
     deleteAttachmentFromDrive(a.driveFileId);
   });
+  // Pièces jointes des formes du processus de la tâche (sauf si une copie
+  // de la forme, dans un autre processus, utilise encore le même fichier).
+  ((task.process && task.process.shapes)||[]).forEach(sh=>{
+    (sh.attachments||[]).forEach(a=>{
+      if(attachRefCount(a.id, task) > 0) return;
+      attachDeleteLocal(a.id);
+      deleteAttachmentFromDrive(a.driveFileId);
+    });
+  });
+}
+/* Nombre de références à un fichier joint (pièces jointes des tâches et des
+   formes de processus). Une forme copiée/collée partage le même fichier que
+   l'original : on ne supprime le fichier que quand plus personne ne s'en sert. */
+function attachRefCount(id, exceptTask){
+  let n = 0;
+  (DATA.tasks||[]).forEach(t=>{
+    if(t===exceptTask) return;
+    (t.attachments||[]).forEach(a=>{ if(a.id===id) n++; });
+    ((t.process && t.process.shapes)||[]).forEach(sh=> (sh.attachments||[]).forEach(a=>{ if(a.id===id) n++; }));
+  });
+  return n;
 }
 function purgeOldTrash(){
   if(!corbeilleRetentionDays || corbeilleRetentionDays<=0) return 0;
@@ -2588,6 +2612,8 @@ function renderInlineProcessPreview(t){
     path.setAttribute("stroke", colorMap[arrow.kind||"neutral"]);
     path.setAttribute("stroke-width","2");
     svg.appendChild(path);
+    const yn = procMakeYesNoLabel(arrow, pts);
+    if(yn) svg.appendChild(yn);
   });
   shapes.forEach(s=>{
     const g = document.createElementNS(svgNS,"g");
@@ -3936,6 +3962,49 @@ function procContrastText(hex){
 }
 const procArrowColorVar = {positive:"var(--green)", negative:"var(--orange)", neutral:"var(--grey-arrow)"};
 const procArrowMarker = {positive:"url(#parrow-green)", negative:"url(#parrow-orange)", neutral:"url(#parrow-grey)"};
+/* « Oui » à côté des flèches vertes, « Non » à côté des flèches orange.
+   L'étiquette est posée au départ de la flèche, sur le côté du premier
+   segment, comme dans un logigramme. Couleurs en dur (pas de var(--…))
+   pour qu'elle sorte aussi bien dans les exports PNG/PDF. */
+const PROC_YESNO = {positive:{text:"Oui", color:"#1FA971"}, negative:{text:"Non", color:"#E07B39"}};
+function procMakeYesNoLabel(arrow, pts){
+  const yn = PROC_YESNO[arrow.kind];
+  if(!yn || !pts || pts.length<2) return null;
+  const w = 32, h = 17;
+  // On avance le long de la flèche (même si elle commence par un petit
+  // coude) pour poser l'étiquette juste après son point de départ.
+  let total = 0;
+  for(let i=1;i<pts.length;i++) total += Math.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y);
+  if(total < 1) return null;
+  let target = Math.min(26, total/2), cx = pts[0].x, cy = pts[0].y, ux = 1, uy = 0;
+  for(let i=1;i<pts.length;i++){
+    const sx = pts[i].x-pts[i-1].x, sy = pts[i].y-pts[i-1].y, sl = Math.hypot(sx, sy);
+    if(sl < 0.5) continue;
+    ux = sx/sl; uy = sy/sl;
+    if(target <= sl){ cx = pts[i-1].x + ux*target; cy = pts[i-1].y + uy*target; break; }
+    target -= sl; cx = pts[i].x; cy = pts[i].y;
+  }
+  if(Math.abs(ux) >= Math.abs(uy)) cy -= h/2 + 4;   // portion horizontale : étiquette au-dessus
+  else cx += w/2 + 5;                                // portion verticale : étiquette à droite
+  const NS = "http://www.w3.org/2000/svg";
+  const g = document.createElementNS(NS,"g");
+  g.setAttribute("class","parrow-yn");
+  g.style.pointerEvents = "none";
+  const r = document.createElementNS(NS,"rect");
+  r.setAttribute("x", cx-w/2); r.setAttribute("y", cy-h/2);
+  r.setAttribute("width", w); r.setAttribute("height", h); r.setAttribute("rx", 8);
+  r.setAttribute("fill", "#FFFFFF"); r.setAttribute("stroke", yn.color); r.setAttribute("stroke-width", "1.5");
+  g.appendChild(r);
+  const t = document.createElementNS(NS,"text");
+  t.setAttribute("x", cx); t.setAttribute("y", cy+4);
+  t.setAttribute("text-anchor","middle");
+  t.setAttribute("font-size","11"); t.setAttribute("font-weight","800");
+  t.setAttribute("font-family","system-ui, -apple-system, Segoe UI, Roboto, sans-serif");
+  t.setAttribute("fill", yn.color);
+  t.textContent = yn.text;
+  g.appendChild(t);
+  return g;
+}
 function procArrowPathPoints(arrow){
   const fs = PROC.shapes.find(s=>s.id===arrow.from.shapeId), ts = PROC.shapes.find(s=>s.id===arrow.to.shapeId);
   if(!fs||!ts) return null;
@@ -3965,6 +4034,12 @@ function renderProcShapes(){
       const durtag = document.createElement("div"); durtag.className="durtag"; durtag.textContent="⏱ "+shape.duration;
       durtag.title = "Durée estimée de cette étape";
       el.appendChild(durtag);
+    }
+    if(shape.attachments && shape.attachments.length){
+      const atag = document.createElement("div"); atag.className="attachtag";
+      atag.textContent = "📎 "+shape.attachments.length;
+      atag.title = shape.attachments.map(a=>a.name).join("\n");
+      el.appendChild(atag);
     }
     if(shape.photo){
       const ph = document.createElement("div");
@@ -4080,6 +4155,8 @@ function renderProcArrows(){
       lg.appendChild(text);
       g.appendChild(lg);
     }
+    const yn = procMakeYesNoLabel(arrow, pts);
+    if(yn) g.appendChild(yn);
     svg.appendChild(g);
   });
 }
@@ -4090,6 +4167,8 @@ function procUpdateArrowsForShape(shapeId){
     const g = document.querySelector('#procArrowSvg g[data-arrow="'+arrow.id+'"]'); if(!g) return;
     const d = procPointsToPath(pts);
     g.querySelectorAll("path").forEach(p=>p.setAttribute("d", d));
+    const oldYn = g.querySelector(".parrow-yn"); if(oldYn) oldYn.remove();
+    const yn = procMakeYesNoLabel(arrow, pts); if(yn) g.appendChild(yn);
   });
 }
 function procRemoveFloatToolbar(){ const ex=document.getElementById("procFloatToolbar"); if(ex) ex.remove(); }
@@ -4475,7 +4554,9 @@ function procShowFloatToolbarForShape(id){
     <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:6px;">
       <button type="button" class="btn small" id="pftPhoto">📷 ${shape.photo ? "Changer la photo" : "Ajouter une photo"}</button>
       ${shape.photo ? '<button type="button" class="btn small" id="pftPhotoRemove">Retirer la photo</button>' : ''}
+      <button type="button" class="btn small" id="pftAttach" title="Joindre un document à cette étape : PDF, Word, Excel, mail (.eml/.msg), image…">📎 Joindre un fichier</button>
     </div>
+    <div id="pftAttachList"></div>
     <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:6px;">
       <button type="button" class="btn small" id="pftCopy" title="Copier cette forme (Ctrl+C), puis « Coller » dans la barre d'outils (Ctrl+V) — y compris dans un autre processus">⧉ Copier</button>
       <button type="button" class="btn small" id="pftDuplicate" title="Dupliquer cette forme (Ctrl+D)">Dupliquer</button>
@@ -4555,6 +4636,14 @@ function procShowFloatToolbarForShape(id){
       procRerenderShapeKeepSelection(id);
     });
   }
+  // Pièces jointes (tout type de fichier)
+  const attachBtn = bar.querySelector("#pftAttach");
+  attachBtn.addEventListener("pointerdown", e=> e.stopPropagation());
+  attachBtn.addEventListener("click", e=>{
+    e.stopPropagation();
+    procPickShapeAttachments(shape, ()=> procRenderShapeAttachList(shape, bar));
+  });
+  procRenderShapeAttachList(shape, bar);
   // Copier / dupliquer
   const copyBtn = bar.querySelector("#pftCopy");
   copyBtn.addEventListener("pointerdown", e=> e.stopPropagation());
@@ -4740,6 +4829,109 @@ function procShowFloatToolbarForShape(id){
     saveData();
   });
 }
+/* ---- Pièces jointes des formes de processus ----
+   Même stockage que les pièces jointes des tâches : le contenu va dans
+   IndexedDB (et une copie sur Drive), la forme ne garde qu'une petite
+   référence {id, name, type, driveFileId}. */
+function procOwnerTask(){
+  return (DATA.tasks||[]).find(t=> t.process===PROC) || curTask();
+}
+function procUpdateShapeAttachTag(shape){
+  const el = document.querySelector('.pshape[data-id="'+shape.id+'"]'); if(!el) return;
+  let tag = el.querySelector(".attachtag");
+  const n = (shape.attachments||[]).length;
+  if(!n){ if(tag) tag.remove(); return; }
+  if(!tag){ tag = document.createElement("div"); tag.className="attachtag"; el.appendChild(tag); }
+  tag.textContent = "📎 "+n;
+  tag.title = shape.attachments.map(a=>a.name).join("\n");
+}
+function procPickShapeAttachments(shape, onDone){
+  const input = document.createElement("input");
+  input.type = "file"; input.multiple = true;
+  input.style.display = "none";
+  input.addEventListener("change", async ()=>{
+    const files = Array.from(input.files||[]);
+    input.remove();
+    if(!files.length) return;
+    const owner = procOwnerTask();
+    let added = 0;
+    for(const file of files){
+      let dataUrl = null;
+      if(file.type.startsWith("image/")) dataUrl = await compressImageFile(file);
+      if(!dataUrl){
+        if(file.size > 3*1024*1024 && !confirm("« "+file.name+" » fait "+formatBytes(file.size)+" — c'est assez volumineux. L'ajouter quand même ?")) continue;
+        dataUrl = await blobToDataUrl(file);
+      }
+      if(!dataUrl){ alert("Impossible de lire « "+file.name+" »."); continue; }
+      if(!added) snapshot();
+      const attMeta = {id:uid("att"), name:file.name, type:detectAttachType(file.name), driveFileId:null};
+      await attachPut(attMeta.id, dataUrl);
+      if(!Array.isArray(shape.attachments)) shape.attachments = [];
+      shape.attachments.push(attMeta);
+      added++;
+      uploadAttachmentToDrive(attMeta, dataUrl, owner); // copie sur Drive en arrière-plan
+    }
+    if(added){
+      if(owner) owner.updatedAt = Date.now();
+      saveData();
+      procUpdateShapeAttachTag(shape);
+      procToast(added>1 ? added+" fichiers joints à l'étape." : "Fichier joint à l'étape.");
+      if(onDone) onDone();
+    }
+  });
+  document.body.appendChild(input);
+  input.click();
+}
+async function procOpenShapeAttachment(a){
+  if(a.type==="email"){ showEmailPreviewModal(a); return; }
+  if(a.type==="image"){
+    const w = window.open();
+    const dataUrl = await getAttachmentDataUrl(a);
+    if(!dataUrl){ if(w) w.close(); alert("Impossible de charger cette image (pas encore synchronisée sur cet appareil ?)."); return; }
+    if(w) w.document.write('<title>'+escapeHtml(a.name)+'</title><img src="'+dataUrl+'" style="max-width:100%;">');
+    return;
+  }
+  openAttachmentBlob(a);
+}
+async function procDownloadShapeAttachment(a){
+  const dataUrl = await getAttachmentDataUrl(a);
+  if(!dataUrl){ alert("Impossible de charger ce fichier (pas encore synchronisé sur cet appareil ?)."); return; }
+  const link = document.createElement("a");
+  link.href = dataUrl; link.download = a.name;
+  document.body.appendChild(link); link.click(); link.remove();
+}
+function procRenderShapeAttachList(shape, bar){
+  const wrap = bar.querySelector("#pftAttachList"); if(!wrap) return;
+  wrap.innerHTML = "";
+  const iconMap = {email:"✉️", image:"🖼️", pdf:"📄", app:"💻", other:"📎"};
+  (shape.attachments||[]).forEach(a=>{
+    const row = document.createElement("div");
+    row.className = "pft-attach-row";
+    row.innerHTML = `<span>${iconMap[a.type]||"📎"}</span><span class="pft-aname" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</span>
+      <button type="button" class="btn small" data-open>${a.type==="email" ? "Aperçu" : "Ouvrir"}</button>
+      <button type="button" class="btn small" data-dl title="Télécharger le fichier">⬇️</button>
+      <button type="button" class="btn small danger" data-del title="Retirer ce fichier">✕</button>`;
+    row.addEventListener("pointerdown", e=> e.stopPropagation());
+    row.querySelector("[data-open]").addEventListener("click", e=>{ e.stopPropagation(); procOpenShapeAttachment(a); });
+    row.querySelector("[data-dl]").addEventListener("click", e=>{ e.stopPropagation(); procDownloadShapeAttachment(a); });
+    row.querySelector("[data-del]").addEventListener("click", e=>{
+      e.stopPropagation();
+      if(!confirm("Retirer « "+a.name+" » de cette étape ?")) return;
+      shape.attachments = (shape.attachments||[]).filter(x=> x.id!==a.id);
+      if(!shape.attachments.length) delete shape.attachments;
+      // Le fichier n'est effacé que si aucune autre forme ou tâche ne l'utilise.
+      if(attachRefCount(a.id) === 0){
+        attachDeleteLocal(a.id);
+        deleteAttachmentFromDrive(a.driveFileId);
+      }
+      const owner = procOwnerTask(); if(owner) owner.updatedAt = Date.now();
+      saveData();
+      procUpdateShapeAttachTag(shape);
+      procRenderShapeAttachList(shape, bar);
+    });
+    wrap.appendChild(row);
+  });
+}
 function procShowFloatToolbarForArrow(id){
   const arrow = PROC.arrows.find(a=>a.id===id); if(!arrow) return;
   const pts = procArrowPathPoints(arrow); if(!pts) return;
@@ -4750,8 +4942,8 @@ function procShowFloatToolbarForArrow(id){
   bar.style.flexWrap="wrap"; bar.style.maxWidth="260px";
   bar.innerHTML = `
     <div style="display:flex;gap:5px;">
-      <button class="btn small" data-kind="positive" style="border-color:var(--green);color:var(--green);">Positif</button>
-      <button class="btn small" data-kind="negative" style="border-color:var(--orange);color:var(--orange);">Négatif</button>
+      <button class="btn small" data-kind="positive" style="border-color:var(--green);color:var(--green);" title="Flèche verte, marquée « Oui »">Positif · Oui</button>
+      <button class="btn small" data-kind="negative" style="border-color:var(--orange);color:var(--orange);" title="Flèche orange, marquée « Non »">Négatif · Non</button>
       <button class="btn small" data-kind="neutral" style="border-color:var(--grey-arrow);color:var(--grey-arrow);">Neutre</button>
       <button class="btn small danger" id="parDelete">Suppr.</button>
     </div>
@@ -5461,7 +5653,7 @@ async function procExport(kind, sections){
   // The little 📝 badge is a screen-only hint; html2canvas can't render
   // emoji glyphs (they come out as a blank/broken tofu box in the capture),
   // and it's redundant anyway once the description callouts are drawn.
-  const hiddenDescTags = Array.from(document.querySelectorAll(".desctag"));
+  const hiddenDescTags = Array.from(document.querySelectorAll(".desctag, .attachtag"));
   hiddenDescTags.forEach(el=> el.style.visibility="hidden");
 
   // html2canvas can't render a CSS clip-path — a diamond's .pshapeBg would
