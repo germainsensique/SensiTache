@@ -329,6 +329,44 @@
   .ex-item-ico{font-size:18px;flex-shrink:0;}
   .ex-status{font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(232,129,58,.15);color:#F0A46B;white-space:nowrap;flex-shrink:0;}
   .ex-status.done{background:rgba(31,169,113,.18);color:#5FD9A4;}
+  .ex-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .ex-actions .btn{justify-content:center;}
+  .cmp-modal{width:480px;max-width:94vw;max-height:90vh;overflow-y:auto;}
+  .cmp-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .cmp-top .cmp-title{flex:1;text-align:center;font-size:12.5px;font-weight:700;color:var(--text-sub);}
+  .cmp-step{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);}
+  .cmp-sub{font-size:12.5px;color:var(--text-sub);margin:0 0 10px;}
+  .cmp-opts{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+  .cmp-text{font-size:13.5px;line-height:1.5;margin:0 0 10px;}
+  .cmp-phrase{border-left:3px solid var(--knowledge);background:rgba(31,169,113,.1);border-radius:8px;padding:8px 11px;font-size:13.5px;margin:0 0 10px;}
+  .cmp-gen{font-size:12.5px;color:var(--text-sub);background:var(--bg-panel-2);border-radius:8px;padding:7px 10px;margin:0 0 10px;}
+  .cmp-acts{display:flex;flex-direction:column;gap:6px;}
+  .cmp-acts .btn{justify-content:center;}
+  .grow-q{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--text-sub);margin:0 0 8px;}
+  .gen-block{border:1px solid var(--border-soft);background:var(--bg-card);border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:13px;}
+  .gen-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;}
+  .gen-sel{width:auto;max-width:200px;padding:4px 8px;font-size:12.5px;}
+  .gen-count{font-size:12.5px;color:var(--text-sub);margin:6px 0 2px;}
+  .gen-warn{color:#F0A46B;font-weight:700;}
+  .gen-tips{margin-top:6px;} .gen-tips summary{cursor:pointer;font-weight:600;font-size:12.5px;}
+  .gen-tips ul{margin:6px 0 0;padding-left:18px;}
+  .ana-badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;}
+  .ana-badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;border:1px solid;}
+  .ana-badge.ok{color:#5FD9A4;border-color:var(--knowledge);background:rgba(31,169,113,.12);}
+  .ana-badge.pass{color:#8FB4FF;border-color:#5B83D9;background:rgba(91,131,217,.14);}
+  .ana-badge.agr{color:#F0A46B;border-color:var(--urgent);background:rgba(232,129,58,.14);}
+  .ana-badge.man{color:#D9A0F0;border-color:#A55BC9;background:rgba(165,91,201,.14);}
+  .ana-badge.kar{color:var(--text);border-color:var(--border-soft);background:var(--bg-panel-2);}
+  .ana-p{font-size:13px;line-height:1.5;margin:4px 0 0;}
+  .ana-err{font-size:13px;line-height:1.45;padding:6px 0;border-top:1px solid var(--border-soft);}
+  .ana-err:first-of-type{border-top:none;}
+  .ana-fix{color:#5FD9A4;margin-top:2px;}
+  .ana-meth{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px;padding:5px 0;}
+  .ana-meth span{color:var(--text-sub);}
+  .ana-phrase{display:flex;align-items:flex-start;gap:6px;justify-content:space-between;font-size:13.5px;padding:4px 0;}
+  .ana-fo summary{cursor:pointer;font-size:13px;}
+  .ana-fo ul{margin:4px 0 6px;padding-left:18px;font-size:13px;}
+  .ana-sub{font-size:11.5px;font-weight:700;color:var(--text-sub);margin-top:6px;}
   .ex-pick{justify-content:flex-start;gap:10px;padding:9px 12px;text-align:left;width:100%;}
   .ex-ov{position:fixed;inset:0;z-index:160;background:rgba(10,11,14,.6);overflow-y:auto;padding:24px 12px 40px;}
   .ex-sheet{background:var(--bg-main);border:1px solid var(--border-soft);border-radius:14px;width:680px;max-width:100%;margin:0 auto;padding:16px 18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.4);}
@@ -546,20 +584,6 @@
       </div>
 
       <div class="field-row">
-        <div class="field-label">🤲 Déléguer</div>
-        <div id="delegRow"></div>
-      </div>
-
-      <div class="field-row">
-        <div class="field-label">🤝 Échanges &amp; méthodes</div>
-        <div id="exList"></div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn small" id="btnAddExchange" style="flex:1;justify-content:center;">+ Utiliser une méthode (DESC, entretien…)</button>
-          <button class="btn small" id="btnImportExchange" title="Importer un entretien préparé">📥 Importer</button>
-        </div>
-      </div>
-
-      <div class="field-row">
         <div class="field-label" style="display:flex;align-items:center;justify-content:space-between;">Affectation <button class="btn small ghost" id="btnManageCollabs" style="padding:2px 8px;font-size:11px;">⚙️ Gérer</button></div>
         <div id="assignChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
         <button class="btn small" id="btnAddAssignee" style="width:100%;justify-content:center;">+ Affecter un collaborateur</button>
@@ -642,6 +666,23 @@
         <button class="btn small" id="btnAddAttach">+ Joindre un document (email, image, PDF)</button>
         <div class="attach-list" id="attachList" style="margin-top:10px;"></div>
       </div>
+
+      <div class="field-row">
+        <div class="field-label">🤲 Déléguer</div>
+        <div id="delegRow"></div>
+      </div>
+
+      <div class="field-row">
+        <div class="field-label">🤝 Échanges &amp; méthodes</div>
+        <div id="exList"></div>
+        <div class="ex-actions">
+          <button class="btn small" id="btnCompass" title="Trouver la bonne méthode en 3 questions">🧭 Quelle méthode ?</button>
+          <button class="btn small" id="btnAnalyse" title="Décrire une situation et la faire analyser par l'IA">🔍 Analyser une situation</button>
+          <button class="btn small" id="btnAddExchange">+ Utiliser une méthode</button>
+          <button class="btn small" id="btnImportExchange" title="Importer un entretien préparé">📥 Importer</button>
+        </div>
+      </div>
+
     </div>
     <div class="drawer-footer">
       <span style="font-size:11.5px;color:var(--text-sub);" id="taskMeta"></span>
@@ -2023,6 +2064,7 @@ function renderCollabTab(el){
         <span style="flex:1;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.name)} <span style="color:var(--text-sub);font-weight:400;font-size:13px;">(${list.length})</span></span>`;
       el.appendChild(head);
       el.appendChild(buildCollabObjectiveBlock(c));
+      if(c.id!==DATA.currentUserId) el.appendChild(buildCollabGenerationBlock(c));
       if(list.length) el.appendChild(buildCollabGroup(c, list, {focus:true}));
       else { const h = document.createElement("div"); h.className="empty-hint"; h.textContent = "Aucune tâche active pour "+c.name+"."; el.appendChild(h); }
       head.querySelector("#collabFocusClose").addEventListener("click", ()=>{ collabFocusId = null; renderMain(); el.scrollTop = 0; });
@@ -8235,6 +8277,9 @@ function exSummary(ex){
   if(ex.type==="pression") return (d.situation || "Situation à décrire") + who;
   if(ex.type==="ecoute") return (d.demande ? "Demande : "+d.demande : "Notes d'écoute") + who;
   if(ex.type==="entretien") return (d.subject || "Entretien") + who;
+  if(ex.type==="feedback") return (d.fait || "Fait à préciser") + who;
+  if(ex.type==="grow") return (d.subject || (d.w ? "Engagement : "+d.w : "Objectif à faire émerger")) + who;
+  if(ex.type==="analyse") return (d.result && d.result.resume) || (String(d.situation||"").trim().slice(0,80) || "Situation à décrire") + who;
   if(ex.type==="deleguer"){ const nx = (d.controles||[]).filter(k=> k.date && k.etat!=="ok").sort((a,b)=> a.date.localeCompare(b.date))[0]; return (d.resultat || "Résultat à préciser") + who + (nx ? " · 🔎 "+exFrDate(nx.date) : ""); }
   return "";
 }
@@ -8264,7 +8309,7 @@ function renderExchangeList(t){
     row.innerHTML = `<span class="ex-item-ico">${def.icon}</span>
       <span style="flex:1;min-width:0;"><span style="display:block;font-size:13px;font-weight:600;">${escapeHtml(def.label)}</span>
       <span style="display:block;font-size:12px;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(exSummary(ex))}</span></span>
-      <span class="ex-status ${ex.done?'done':''}">${ex.done?'Échange fait':'En préparation'}</span>`;
+      <span class="ex-status ${ex.done?'done':''}">${ex.type==="analyse" ? ((ex.data&&(ex.data.result||ex.data.raw)) ? 'Analysée' : 'À analyser') : ex.done?'Échange fait':'En préparation'}</span>`;
     row.addEventListener("click", ()=> openExchangeEditor(t.id, ex.id));
     wrap.appendChild(row);
   });
@@ -8279,6 +8324,10 @@ function showExchangePicker(t){
   overlay.style.background = "rgba(10,11,14,.5)";
   overlay.innerHTML = `<div class="modal" style="width:440px;">
     <h2>Utiliser une méthode</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+      <button class="btn" id="exPickCompass" style="justify-content:center;">🧭 Quelle méthode ?</button>
+      <button class="btn" id="exPickAnalyse" style="justify-content:center;">🔍 Analyser (IA)</button>
+    </div>
     <div style="display:flex;flex-direction:column;gap:6px;">
       ${EX_ORDER.map(k=>`<button class="btn ex-pick" data-type="${k}"><span style="font-size:18px;">${EX_TYPES[k].icon}</span><span style="text-align:left;"><b style="display:block;">${EX_TYPES[k].label}</b><span style="font-size:12px;color:var(--text-sub);">${EX_TYPES[k].sub}</span></span></button>`).join("")}
     </div>
@@ -8293,6 +8342,8 @@ function showExchangePicker(t){
     openExchangeEditor(t.id, ex.id);
   }));
   overlay.querySelector("#exInstallMemos").addEventListener("click", ()=>{ overlay.remove(); installMemoCards(); });
+  overlay.querySelector("#exPickCompass").addEventListener("click", ()=>{ overlay.remove(); showCompass(t); });
+  overlay.querySelector("#exPickAnalyse").addEventListener("click", ()=>{ overlay.remove(); const ex = createExchange(t, "analyse"); openExchangeEditor(t.id, ex.id); });
   overlay.querySelector("#exPickClose").addEventListener("click", ()=> overlay.remove());
   overlay.addEventListener("click", e=>{ if(e.target===overlay) overlay.remove(); });
 }
@@ -8306,6 +8357,8 @@ function createExchange(t, type){
   if(type==="desc"){ data.sLevel = ""; data.mode = "presentiel"; }
   if(type==="pression"){ data.phrases = ["","",""]; }
   if(type==="deleguer"){ data.controles = []; data.objectiveId = t.objectiveId || ""; }
+  if(type==="feedback"){ data.date = todayStr(); data.mode = "presentiel"; data.niveau = "conforme"; }
+  if(type==="analyse"){ data.situation = ""; }
   const ex = {id:uid("ex"), type, createdAt:Date.now(), updatedAt:Date.now(), done:false, data};
   t.exchanges.push(ex);
   t.updatedAt = Date.now(); saveData(); renderExchangeList(t); renderMain();
@@ -8453,12 +8506,15 @@ function renderExchangeEditor(){
   else if(ex.type==="ecoute") body = exBodyEcoute(ex);
   else if(ex.type==="deleguer") body = exBodyDeleg(ex);
   else if(ex.type==="entretien") body = exBodyEntretien(ex);
+  else if(ex.type==="feedback") body = exBodyFeedback(ex);
+  else if(ex.type==="grow") body = exBodyGrow(ex);
+  else if(ex.type==="analyse") body = exBodyAnalyse(ex);
   sheet.innerHTML = `
     <div class="ex-head">
       <span style="font-size:22px;">${def.icon}</span>
       <div style="flex:1;min-width:0;"><div style="font-size:17px;font-weight:700;">${escapeHtml(def.label)}</div>
       <div style="font-size:12px;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(t.title||"(tâche sans titre)")}</div></div>
-      <button class="btn small ${ex.done?'primary':''}" id="exDoneBtn" title="Marquer l'échange comme fait">${ex.done?'✓ Échange fait':'Échange fait ?'}</button>
+      <button class="btn small ${ex.done?'primary':''}" id="exDoneBtn" title="Marquer l'échange comme fait" ${ex.type==="analyse"?'style="display:none;"':''}>${ex.done?'✓ Échange fait':'Échange fait ?'}</button>
       <button class="icon-btn" id="exCloseBtn" title="Fermer">✕</button>
     </div>
     ${fil ? `<div class="ex-banner">🎯 <b>Fil rouge</b> : ${escapeHtml(fil)}</div>` : ""}
@@ -8838,7 +8894,7 @@ function exWire(sheet){
     if(cur && ex.data["_gen_"+key] !== cur && !confirm("Remplacer le texte actuel (et tes retouches) par une nouvelle version ?")) return;
     if(key==="mail") ex.data.mailObjet = ex.data.subject ? "Point sur "+exLowerFirst(exNoDot(ex.data.subject)) : "Faisons le point";
     if(key==="entMail") ex.data.entObjet = "Compte rendu de notre échange"+(ex.data.date ? " du "+exFrDate(ex.data.date) : "")+(ex.data.subject ? " : "+exLowerFirst(exNoDot(ex.data.subject)) : "");
-    const text = key==="entMail" ? exGenEntretienMail(ex) : key==="mail" ? exGenDescMail(ex) : key!=="out" ? exGenAfter(ex) : (ex.type==="deleguer" ? exGenDeleg(ex) : exGenOuiNon(ex));
+    const text = key==="fbOut" ? fbGen(ex) : key==="growOut" ? growGen(ex) : key==="entMail" ? exGenEntretienMail(ex) : key==="mail" ? exGenDescMail(ex) : key!=="out" ? exGenAfter(ex) : (ex.type==="deleguer" ? exGenDeleg(ex) : exGenOuiNon(ex));
     exSetPath(ex.data, key, text); ex.data["_gen_"+key] = text;
     exTouch(); renderExchangeEditor();
   }));
@@ -9150,6 +9206,7 @@ function exGenDeleg(ex){
 function exWireExtra(sheet){
   const {t, ex} = exCur(); if(!ex) return;
   exWireEntretien(sheet);
+  exWireMethodes2(sheet);
   const delegBtn = sheet.querySelector("#exOuiToDeleg");
   if(delegBtn) delegBtn.addEventListener("click", ()=>{
     const cur = exCur(); if(!cur.ex) return;
@@ -10630,6 +10687,486 @@ function showEntretienImport(t){
   });
 }
 document.getElementById("btnImportExchange").addEventListener("click", ()=>{ const t = curTask(); if(t) showEntretienImport(t); });
+
+/* =========================================================
+   MÉTHODES (suite) : boussole « Quelle méthode ? », analyse de
+   situation par l'IA, feedback positif, GROW, repères de génération
+   des collaborateurs, fiches mémo complémentaires.
+   Données : t.exchanges[] (types feedback, grow, analyse) · c.generation
+========================================================= */
+EX_TYPES.feedback = {icon:"🌟", label:"Feedback positif", sub:"Reconnaître une action précise : fait, impact, merci"};
+EX_TYPES.grow = {icon:"🌱", label:"GROW", sub:"Le faire trouver lui-même : objectif, réalité, options, engagement"};
+EX_TYPES.analyse = {icon:"🔍", label:"Analyse de situation", sub:"L'IA repère les refuges, les rôles et la méthode à utiliser"};
+(function(){
+  const i = EX_ORDER.indexOf("desc");
+  if(EX_ORDER.indexOf("feedback")<0) EX_ORDER.splice(i<0 ? EX_ORDER.length : i+1, 0, "feedback");
+  if(EX_ORDER.indexOf("grow")<0) EX_ORDER.push("grow");
+})();
+
+EX_MEMOS.feedback = {title:"Feedback positif · reconnaître ce qui va", text:
+"Le DESC traite ce qui ne va pas. Le feedback positif renforce ce qui va.\n"+
+"1. Le FAIT précis (une action, pas la personne) · 2. L'IMPACT · 3. MERCI.\n"+
+"« Ce matin, ton mail au client était clair. Il a répondu tout de suite. C'est exactement ce qu'on attend, merci. »\n\n"+
+"Calibrer : « conforme » = « c'est exactement ce qu'on attend » (la plupart des cas) · « au-delà » = réservé aux vrais dépassements.\n"+
+"« Tu es top » est une opinion : ça gonfle, ça n'apprend rien. Le fait précis montre quoi refaire.\n"+
+"Sur le moment ou le jour même. Pas de sandwich (positif, négatif, positif) : les deux messages restent séparés.\n"+
+"Repère, pas une règle : nettement plus de positif que de négatif. Sinon le négatif écrase tout.\n"+
+"Reconnaissance ≠ rémunération : l'augmentation dépend des objectifs, dis-le à l'avance."};
+EX_MEMOS.karpman = {title:"Triangle de Karpman · sortir du jeu", text:
+"Dans une situation tendue, chacun prend un rôle, et les rôles s'échangent.\n"+
+"PERSÉCUTEUR : critique, accuse, domine → refuge de l'agressivité (colère).\n"+
+"VICTIME : se plaint, se sent impuissante, injustement traitée → refuge de la passivité (peur).\n"+
+"SAUVEUR : aide sans qu'on le demande, excuse, fait à la place → maintient l'autre en victime (manipulation douce).\n\n"+
+"Pour sortir : persécuteur → je pose le cadre avec des faits (DESC) · victime → j'exprime mon besoin et je propose · sauveur → j'aide seulement si on me le demande et je laisse l'autre trouver (écoute active, GROW).\n"+
+"Réflexe : « Quel rôle cette personne m'invite à prendre ? » Puis : « Qu'est-ce que tu proposes ? »\n"+
+"Envie de me justifier, de sauver ou d'attaquer = je suis en train d'entrer dans le triangle."};
+EX_MEMOS.grow = {title:"GROW · le faire trouver lui-même", text:
+"G · Goal, l'objectif : « Qu'est-ce que tu veux obtenir ? À quoi tu verras que c'est réussi ? »\n"+
+"R · Reality, la réalité : « Où tu en es ? Qu'est-ce qui marche, qu'est-ce qui bloque ? » (des faits)\n"+
+"O · Options : « Qu'est-ce que tu pourrais faire ? Et quoi d'autre ? » Je ne propose rien tant qu'il n'a pas cherché.\n"+
+"W · Will, l'engagement : « Qu'est-ce que tu fais concrètement, et pour quand ? » (c'est lui qui le dit)\n\n"+
+"Quand : il vient avec un problème, une délégation, un point de suivi.\n"+
+"Pas quand : urgence (je décide) ou il ne sait pas faire (j'explique d'abord).\n"+
+"GROW m'empêche de jouer le sauveur : je lui rends la responsabilité sans le laisser seul."};
+EX_MEMOS.situationnel = {title:"Management situationnel · sait-il ? veut-il ?", text:
+"Le style s'adapte à la TÂCHE, pas à la personne.\n"+
+"Il ne sait pas, mais il est motivé → je DIRIGE : j'explique quoi et comment, je contrôle de près.\n"+
+"Il sait un peu et se décourage → j'ENTRAÎNE : j'explique, j'écoute, j'encourage (feedback positif).\n"+
+"Il sait, mais il doute ou résiste → je l'ASSOCIE : on décide ensemble (GROW, écoute active).\n"+
+"Il sait et il veut → je DÉLÈGUE : objectif + échéance, je le laisse faire.\n\n"+
+"Erreurs : déléguer à qui ne sait pas → échec, je deviens persécuteur · diriger qui sait → démotivation, je deviens sauveur."};
+EX_MEMOS.generations = {title:"Manager les nouvelles générations", text:
+"Y (≈1980-1995) et Z (≈1996-2010) attendent en général : du SENS (le pourquoi avant le quoi), un feedback fréquent et court, une autorité fondée sur la compétence, de la flexibilité, de la progression, de la transparence. Loyauté envers un manager ou un projet plus qu'envers l'entreprise.\n\n"+
+"Ce qui marche : expliquer le pourquoi · cadre clair puis autonomie · feedback positif souvent, recadrer vite avec des faits (DESC) · droit à l'erreur pour apprendre · GROW plutôt que tout dicter · mentorat inversé · exemplarité.\n\n"+
+"Nuance : il y a souvent plus d'écart entre deux personnes d'une même génération qu'entre deux générations. Un repère, pas une étiquette : « sait-il faire ? veut-il ? » reste prioritaire."};
+EX_MEMOS_FOR.feedback = ["feedback","faits"];
+EX_MEMOS_FOR.grow = ["grow","situationnel"];
+EX_MEMOS_FOR.analyse = ["refuges","karpman","pression"];
+
+/* ---------- Repères de génération ---------- */
+const GENERATIONS = {
+  Boomer:{label:"Baby-boomer", years:"nés entre 1946 et 1964 environ", tips:[
+    "Reconnaître son expérience et ce qu'il a construit",
+    "Transmission : en faire un référent ou un tuteur",
+    "Respect du cadre, des engagements et de la parole donnée"]},
+  X:{label:"Génération X", years:"nés entre 1965 et 1979 environ", tips:[
+    "Autonomie : fixer le cadre et le laisser s'organiser",
+    "Pragmatisme : aller droit au but, montrer l'utilité concrète",
+    "Équilibre vie pro / vie perso important"]},
+  Y:{label:"Génération Y", years:"nés entre 1980 et 1995 environ", tips:[
+    "Donner du sens : le pourquoi avant le quoi",
+    "Feedback régulier, pas seulement à l'entretien annuel",
+    "Autorité par la compétence, pas par le statut",
+    "Parler perspectives, apprentissage et progression"]},
+  Z:{label:"Génération Z", years:"nés entre 1996 et 2010 environ", tips:[
+    "Feedback fréquent, court et direct",
+    "Transparence : il détecte vite le double discours",
+    "Cadre clair, puis autonomie et droit à l'erreur",
+    "Sens et flexibilité ; loyauté envers le manager et le projet",
+    "Mentorat inversé : il peut t'apprendre (outils, digital)"]}
+};
+const GEN_ORDER = ["Boomer","X","Y","Z"];
+const GEN_NUANCE = "Un repère, pas une étiquette : il y a souvent plus d'écart entre deux personnes d'une même génération qu'entre deux générations. « Sait-il faire ? Veut-il ? » reste prioritaire.";
+function collabGenerationByName(name){
+  const c = exCollabByName(name);
+  return c && GENERATIONS[c.generation] ? {c, g:GENERATIONS[c.generation]} : null;
+}
+function exDate(ex){
+  const d = ex.data||{};
+  const s = d.date || (d.after && d.after.date) || "";
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s+"T12:00:00").getTime();
+  return ex.createdAt || 0;
+}
+function collabExchangeCounts(c, days){
+  const n = String(c.name||"").trim().toLowerCase(), since = Date.now() - days*86400000;
+  const out = {feedback:0, recadrage:0};
+  (DATA.tasks||[]).forEach(t=> (t.exchanges||[]).forEach(ex=>{
+    if(String((ex.data||{}).who||"").trim().toLowerCase()!==n || exDate(ex)<since) return;
+    if(ex.type==="feedback") out.feedback++;
+    else if(ex.type==="desc" || ex.type==="entretien") out.recadrage++;
+  }));
+  return out;
+}
+function buildCollabGenerationBlock(c){
+  const box = document.createElement("div");
+  box.className = "gen-block";
+  const draw = ()=>{
+    const g = GENERATIONS[c.generation];
+    const k = collabExchangeCounts(c, 30);
+    box.innerHTML = `
+      <div class="gen-head"><span class="obj-label" style="margin:0;">🧭 Repères de management</span>
+        <select class="fieldselect gen-sel" title="Génération (repère privé)">
+          <option value="">Génération : —</option>
+          ${GEN_ORDER.map(key=> `<option value="${key}" ${c.generation===key?"selected":""}>${escapeHtml(GENERATIONS[key].label)}</option>`).join("")}
+        </select></div>
+      <div class="gen-count">Ces 30 derniers jours : 🌟 <b>${k.feedback}</b> feedback${k.feedback>1?"s":""} positif${k.feedback>1?"s":""} · 🗣️ <b>${k.recadrage}</b> DESC ou entretien${k.recadrage>1?"s":""}${k.recadrage>k.feedback ? ` <span class="gen-warn">⚠ plus de recadrage que de positif</span>` : ""}</div>
+      ${g ? `<details class="gen-tips"><summary>${escapeHtml(g.label)} · ${escapeHtml(g.years)}</summary>
+        <ul>${g.tips.map(x=> `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+        <div class="ex-hint" style="margin:4px 0 0;">${escapeHtml(GEN_NUANCE)}</div></details>`
+        : `<div class="ex-hint" style="margin:4px 0 0;">Indique sa génération pour afficher quelques repères. Cette information reste dans ton SensiTâche.</div>`}`;
+    box.querySelector(".gen-sel").addEventListener("change", e=>{
+      snapshot(); c.generation = e.target.value || ""; if(!c.generation) delete c.generation;
+      c.updatedAt = Date.now(); saveData(); draw();
+    });
+  };
+  draw();
+  return box;
+}
+
+/* ---------- Feedback positif ---------- */
+function exBodyFeedback(ex){
+  const d = ex.data;
+  return `
+  <div class="ex-sec">
+    <h3>Préparer</h3>
+    ${exWhoField()}
+    ${exField("date","Quand ?",{type:"date"})}
+    <div class="ex-f"><label>Je le dis</label>${exSeg("mode",[{v:"presentiel",t:"🤝 De vive voix"},{v:"mail",t:"✉️ Par écrit"}])}</div>
+  </div>
+  <div class="ex-sec"><h3><span class="ex-letter">1</span>Le fait précis</h3>
+    ${exField("fait","",{rows:2, ph:"Ce matin, ton mail au client était clair et précis.", check:"opinion", hint:"Une action, pas la personne : « ton mail était clair », pas « tu es top »."})}
+  </div>
+  <div class="ex-sec"><h3><span class="ex-letter">2</span>L'impact</h3>
+    ${exField("impact","",{rows:2, ph:"Le client a répondu tout de suite, sans relance."})}
+  </div>
+  <div class="ex-sec"><h3><span class="ex-letter">3</span>Par rapport aux attentes, et merci</h3>
+    ${exSeg("niveau",[{v:"conforme",t:"✔️ Conforme aux attentes"},{v:"audela",t:"⭐ Au-delà des attentes"}])}
+    <div class="ex-hint">${d.niveau==="audela" ? "Réserve « au-delà » aux vrais dépassements : c'est ce qui évite les attentes démesurées (augmentation…)." : "Dans la plupart des cas : « c'est exactement ce qu'on attend ». Faire bien son travail, ce n'est pas dépasser les attentes."}</div>
+    ${exField("merci","Mon merci",{type:"line", ph:"Merci, continue comme ça."})}
+    <label class="ex-check"><input type="checkbox" data-k="vous" ${d.vous?"checked":""}> Vouvoyer</label>
+  </div>
+  ${exOutputBlock(d.mode==="mail" ? "📝 Mon message" : "🗣️ Ce que je dis", "fbOut", "Générer")}
+  <div class="ex-hint" style="margin:-4px 0 12px;">Sur le moment ou le jour même. Pas de « mais » derrière : le positif et le négatif restent séparés.</div>`;
+}
+function fbGen(ex){
+  const d = ex.data, vous = !!d.vous, V = (a,b)=> vous ? b : a, first = exFirstName(d.who);
+  const parts = [];
+  if(d.fait) parts.push(exSentence(d.fait));
+  if(d.impact) parts.push(exSentence(d.impact));
+  parts.push(d.niveau==="audela" ? V("Là, tu as dépassé ce qu'on attendait.","Là, vous avez dépassé ce qui était attendu.") : "C'est exactement ce qu'on attend.");
+  parts.push(exSentence(d.merci || "Merci"));
+  const body = parts.join(" ");
+  if(d.mode==="mail") return [first ? "Bonjour "+first+"," : "Bonjour,", "", body, "", "Bonne journée,"].join("\n");
+  return (first ? first+", " : "") + (first ? exLowerFirst(body.charAt(0))+body.slice(1) : body);
+}
+
+/* ---------- GROW ---------- */
+const GROW_STEPS = [
+  {k:"g", l:"G", t:"Goal · l'objectif", q:["Qu'est-ce que tu veux obtenir ?","À quoi tu verras que c'est réussi ?"]},
+  {k:"r", l:"R", t:"Reality · la réalité", q:["Où tu en es aujourd'hui ?","Qu'est-ce qui marche ? Qu'est-ce qui bloque ?"]},
+  {k:"o", l:"O", t:"Options · les pistes", q:["Qu'est-ce que tu pourrais faire ?","Et quoi d'autre ?"], hint:"Je ne propose rien tant qu'il n'a pas cherché lui-même."},
+  {k:"w", l:"W", t:"Will · son engagement", q:["Qu'est-ce que tu fais concrètement, et pour quand ?","Qu'est-ce qui pourrait t'en empêcher ?"]}
+];
+function exBodyGrow(ex){
+  const d = ex.data;
+  return `
+  <div class="ex-sec">
+    <h3>Préparer</h3>
+    ${exWhoField()}
+    ${exField("subject","Le sujet",{type:"line", ph:"Ex. : sa communication avec les clients"})}
+    <div class="ex-hint">GROW convient quand il sait faire mais doute ou résiste. S'il ne sait pas faire, explique d'abord. En urgence, décide.</div>
+  </div>
+  ${GROW_STEPS.map(s=> `<div class="ex-sec"><h3><span class="ex-letter">${s.l}</span>${escapeHtml(s.t)}</h3>
+    <div class="grow-q">${s.q.map(q=> `<span>🗣️ ${escapeHtml(q)}</span>`).join("")}</div>
+    ${s.hint ? `<div class="ex-hint">${escapeHtml(s.hint)}</div>` : ""}
+    ${exField(s.k, "Ce qu'il répond", {rows:2})}
+    ${s.k==="w" ? exField("wDate","Pour quand ?",{type:"date"})+`<button type="button" class="btn small" id="growToSub">↳ Créer la sous-tâche de son engagement</button>` : ""}
+  </div>`).join("")}
+  <div class="ex-sec"><label class="ex-check" style="margin:0;"><input type="checkbox" data-k="vous" ${d.vous?"checked":""}> Vouvoyer</label></div>
+  ${exOutputBlock("📝 Récap à lui envoyer", "growOut", "Générer le récap")}`;
+}
+function growGen(ex){
+  const d = ex.data, vous = !!d.vous, V = (a,b)=> vous ? b : a, first = exFirstName(d.who);
+  const L = [first ? "Bonjour "+first+"," : "Bonjour,", ""];
+  L.push("Merci pour notre échange"+(d.subject ? " sur "+exLowerFirst(exNoDot(d.subject)) : "")+". "+V("Voici ce que tu as proposé :","Voici ce que vous avez proposé :"));
+  if(d.g) L.push("- "+V("Ton objectif","Votre objectif")+" : "+exLowerFirst(exNoDot(d.g))+".");
+  if(d.r) L.push("- "+V("Où tu en es","Où vous en êtes")+" : "+exLowerFirst(exNoDot(d.r))+".");
+  if(d.o) L.push("- Les pistes : "+exLowerFirst(exNoDot(d.o))+".");
+  if(d.w) L.push("", V("Ton engagement","Votre engagement")+" : "+exLowerFirst(exNoDot(d.w))+(d.wDate ? ", d'ici le "+exFrDateLong(d.wDate) : "")+".");
+  L.push("", V("Je reste disponible si tu as besoin d'en parler.","Je reste disponible si vous avez besoin d'en parler."), "", "Bonne journée,");
+  return L.join("\n");
+}
+
+/* ---------- Boussole : quelle méthode ? ---------- */
+const COMPASS = {
+  q1:{q:"Où j'en suis, moi ?", sub:"Tout part de moi : je regarde d'abord mon état.", opts:[
+    {t:"😠 Je suis en colère, agacé", go:"r_colere"},
+    {t:"😨 J'ai peur, j'évite, je suis mal à l'aise", go:"r_peur"},
+    {t:"🔺 J'ai envie de me justifier, de sauver ou d'attaquer", go:"r_karpman"},
+    {t:"🙂 Je suis calme", go:"q2"}]},
+  q2:{q:"Qu'est-ce que je veux obtenir ?", opts:[
+    {t:"🛑 Faire cesser un comportement", go:"q2b"},
+    {t:"🌟 Reconnaître ce qui va bien", go:"r_feedback"},
+    {t:"👂 Comprendre l'autre (désaccord, difficulté, plainte)", go:"r_ecoute"},
+    {t:"⚖️ Répondre à une demande qu'on me fait", go:"r_ouinon"},
+    {t:"🎯 Préparer un échange ou une réunion importante", go:"r_intention"},
+    {t:"🛡️ Me protéger (sous-entendus, propos rapportés, culpabilisation, pression)", go:"r_pression"},
+    {t:"🚀 Le faire avancer, ou lui confier une tâche", go:"q3"}]},
+  q2b:{q:"C'est répété, ou ça mène à une décision ?", opts:[
+    {t:"Non : une situation, un sujet", go:"r_desc"},
+    {t:"Oui : c'est répété, ou j'ai une décision à annoncer", go:"r_entretien"}]},
+  q3:{q:"Sur cette tâche : il sait faire ? il veut ?", sub:"La réponse dépend de la tâche, pas de la personne.", opts:[
+    {t:"Il ne sait pas faire, mais il est motivé", go:"r_diriger"},
+    {t:"Il sait un peu, mais il se décourage", go:"r_entrainer"},
+    {t:"Il sait, mais il doute ou il résiste", go:"r_associer"},
+    {t:"Il sait et il veut", go:"r_deleguer"}]}
+};
+const COMPASS_RES = {
+  r_colere:{t:"Tu es dans un refuge : l'agressivité (colère)", x:"Pas de réponse à chaud. Dis « stop », respire 3 secondes, et prends un délai : « Je reviens vers toi demain. » Puis prépare l'échange à froid.", phrase:"Je préfère qu'on en reparle demain, à tête reposée.", acts:[{t:"J'ai pris du recul : continuer", go:"q2"},{t:"🎯 Préparer avec intention", type:"intention"}]},
+  r_peur:{t:"Tu es dans un refuge : la passivité (peur)", x:"Repère ce que tu évites. Prépare-toi à froid avec des faits et une intention. Tu n'as pas à te justifier : parle en « je » et ose dire non.", phrase:"J'ai besoin de te parler d'un sujet qui compte pour moi.", acts:[{t:"Je suis prêt : continuer", go:"q2"},{t:"🎯 Préparer avec intention", type:"intention"}]},
+  r_karpman:{t:"Tu entres dans le triangle de Karpman", x:"Envie de te justifier : on t'invite en victime. Envie de sauver : en sauveur. Envie d'attaquer : en persécuteur. Pour en sortir, reviens aux faits et rends à l'autre sa responsabilité.", phrase:"Qu'est-ce que tu proposes ?", acts:[{t:"Je reviens aux faits : continuer", go:"q2"}], memo:"karpman"},
+  r_feedback:{t:"Feedback positif", type:"feedback", x:"Un fait précis, son impact, merci. Une action, pas la personne.", phrase:"[Fait précis]. [Impact]. C'est exactement ce qu'on attend, merci."},
+  r_ecoute:{t:"Écoute active", type:"ecoute", x:"Questions ouvertes, silence, puis reformuler les faits ET les émotions. Tu ne cherches pas à convaincre, tu cherches à comprendre.", phrase:"De quoi tu as besoin ?"},
+  r_ouinon:{t:"Vrai oui / vrai non", type:"ouinon", x:"Pas de réponse à chaud. Passe la demande au crible (attributions, temps, compétences, rôle, envie), puis réponds : oui, non, oui et…, non et…", phrase:"Je regarde et je te réponds d'ici demain."},
+  r_intention:{t:"Préparer avec intention", type:"intention", x:"Pose ton fil rouge, avec 1 ou 2 questions maximum : de quoi j'ai besoin ? avec quoi je veux repartir ?", phrase:"Ce que je veux obtenir de cet échange, c'est…"},
+  r_pression:{t:"Garder le cap (contre-manipulation)", type:"pression", x:"Discours bref et ferme, appuyé sur des faits. Fais préciser les sous-entendus, puis confirme par écrit.", phrase:"Qu'est-ce que tu veux dire exactement ?", memo:"pression"},
+  r_desc:{t:"DESC", type:"desc", x:"Décrire les faits, Exprimer l'impact en « je », Solutionner (idéalement, l'autre propose), Conséquences positives. 1 DESC = 1 sujet, à froid, en face à face.", phrase:"Le [date], il s'est passé [fait]. Ça a eu cet impact : [impact]. Qu'est-ce que tu proposes ?"},
+  r_entretien:{t:"Entretien en 1 à 1, avec écoute active", type:"entretien", x:"Annonce la décision dès le début, appuie-toi sur 2 ou 3 faits, écoute, tiens la décision et ouvre la porte avec des critères observables. Fais reformuler à la fin.", phrase:"Je t'ai demandé ce temps pour te parler de ma décision."},
+  r_diriger:{t:"Je dirige", deleg:true, x:"Explique quoi faire et comment, montre un exemple, et prévois des points de contrôle rapprochés. Pas de GROW ici : il n'a pas encore les réponses.", phrase:"Je vais te montrer comment on fait, puis on fait le point ensemble [date].", memo:"situationnel", gen:true},
+  r_entrainer:{t:"J'entraîne", type:"feedback", x:"Explique encore, écoute ses difficultés, et souligne chaque progrès précis avec un feedback positif.", phrase:"Là, tu as bien fait [fait précis] : continue comme ça.", memo:"situationnel", gen:true, more:[{t:"👂 Écoute active", type:"ecoute"}]},
+  r_associer:{t:"Je l'associe : GROW", type:"grow", x:"Il sait faire : fais-le chercher lui-même. Objectif, réalité, options, puis son engagement. Ne propose rien avant qu'il ait cherché.", phrase:"Qu'est-ce que tu veux obtenir, et qu'est-ce que tu pourrais faire ?", memo:"situationnel", gen:true},
+  r_deleguer:{t:"Je délègue", deleg:true, x:"Fixe l'objectif et l'échéance, puis laisse-le faire. Fais-lui reformuler ce que tu attends.", phrase:"Qu'est-ce que tu retiens de ce que je te confie ?", memo:"situationnel", gen:true}
+};
+function compassOpenMethod(t, type){
+  const ex = createExchange(t, type);
+  openExchangeEditor(t.id, ex.id);
+}
+function compassGoDeleg(t){
+  if(openTaskId!==t.id) openTaskDrawer(t.id);
+  setTimeout(()=>{ const sel = document.getElementById("delegTo"); if(sel){ sel.scrollIntoView({block:"center", behavior:"smooth"}); sel.focus(); } }, 150);
+}
+function showCompass(t){
+  const ov = document.createElement("div");
+  ov.className = "modal-overlay cmp-ov";
+  ov.style.background = "rgba(10,11,14,.55)";
+  document.body.appendChild(ov);
+  const hist = [];
+  const close = ()=> ov.remove();
+  const who = exDefaultWho(t), gw = collabGenerationByName(who);
+  const draw = (id)=>{
+    const node = COMPASS[id], res = COMPASS_RES[id];
+    const back = hist.length ? `<button class="btn small ghost" data-back>← Retour</button>` : `<span></span>`;
+    let inner = "";
+    if(node){
+      const step = id==="q1" ? 1 : id==="q3" ? 3 : 2;
+      inner = `<div class="cmp-step">Question ${step} / 3</div>
+        <h2 style="margin:2px 0 4px;">${escapeHtml(node.q)}</h2>
+        ${node.sub ? `<p class="cmp-sub">${escapeHtml(node.sub)}</p>` : ""}
+        <div class="cmp-opts">${node.opts.map((o,i)=> `<button class="btn ex-pick" data-opt="${i}">${escapeHtml(o.t)}</button>`).join("")}</div>`;
+    } else if(res){
+      const acts = [];
+      if(res.type) acts.push(`<button class="btn primary" data-type="${res.type}">${EX_TYPES[res.type].icon} Ouvrir : ${escapeHtml(EX_TYPES[res.type].label)}</button>`);
+      if(res.deleg) acts.push(`<button class="btn primary" data-deleg>🤲 ${res.t==="Je dirige" ? "Déléguer avec des contrôles" : "Déléguer"}</button>`);
+      (res.more||[]).forEach(m=> acts.push(`<button class="btn" data-type="${m.type}">${escapeHtml(m.t)}</button>`));
+      (res.acts||[]).forEach((a,i)=> acts.push(a.go ? `<button class="btn ${i===0?"primary":""}" data-go="${a.go}">${escapeHtml(a.t)}</button>` : `<button class="btn" data-type="${a.type}">${escapeHtml(a.t)}</button>`));
+      const memo = res.memo && EX_MEMOS[res.memo];
+      inner = `<div class="cmp-step">${res.go || res.acts ? "Je commence par moi" : "Ta méthode"}</div>
+        <h2 style="margin:2px 0 8px;">${escapeHtml(res.t)}</h2>
+        <p class="cmp-text">${escapeHtml(res.x)}</p>
+        ${res.phrase ? `<div class="cmp-phrase">🗣️ « ${escapeHtml(res.phrase)} »</div>` : ""}
+        ${res.gen && gw ? `<div class="cmp-gen">🧭 ${escapeHtml(firstName(gw.c.name))} · ${escapeHtml(gw.g.label)} : ${escapeHtml(gw.g.tips.slice(0,2).join(" · "))}</div>` : ""}
+        <div class="cmp-acts">${acts.join("")}</div>
+        ${memo ? `<details class="ex-memo" style="margin-top:10px;"><summary>📚 Mémo · ${escapeHtml(memo.title)}</summary><div>${escapeHtml(memo.text).replace(/\n/g,"<br>")}</div></details>` : ""}`;
+    }
+    ov.innerHTML = `<div class="modal cmp-modal">
+      <div class="cmp-top">${back}<span class="cmp-title">🧭 Quelle méthode ?</span><button class="icon-btn" data-close title="Fermer">✕</button></div>
+      ${inner}</div>`;
+    ov.querySelector("[data-close]").addEventListener("click", close);
+    const b = ov.querySelector("[data-back]"); if(b) b.addEventListener("click", ()=> draw(hist.pop()));
+    ov.querySelectorAll("[data-opt]").forEach(x=> x.addEventListener("click", ()=>{ hist.push(id); draw(node.opts[Number(x.dataset.opt)].go); }));
+    ov.querySelectorAll("[data-go]").forEach(x=> x.addEventListener("click", ()=>{ hist.push(id); draw(x.dataset.go); }));
+    ov.querySelectorAll("[data-type]").forEach(x=> x.addEventListener("click", ()=>{ close(); compassOpenMethod(t, x.dataset.type); }));
+    const dg = ov.querySelector("[data-deleg]"); if(dg) dg.addEventListener("click", ()=>{ close(); compassGoDeleg(t); });
+  };
+  ov.addEventListener("click", e=>{ if(e.target===ov) close(); });
+  draw("q1");
+}
+
+/* ---------- Analyse de situation (IA) ---------- */
+const ANA_REFUGE = {
+  aucun:{t:"Posture assertive", c:"ok"}, assertif:{t:"Posture assertive", c:"ok"},
+  "passivité":{t:"Passivité (peur)", c:"pass"}, passivite:{t:"Passivité (peur)", c:"pass"},
+  "agressivité":{t:"Agressivité (colère)", c:"agr"}, agressivite:{t:"Agressivité (colère)", c:"agr"},
+  manipulation:{t:"Manipulation", c:"man"}
+};
+const ANA_METHOD_KEYS = ["desc","entretien","feedback","ecoute","ouinon","intention","pression","grow","deleguer"];
+const ANA_SYSTEM =
+"Tu es un coach en management. Tu aides un manager français à analyser une situation relationnelle vécue au travail, avec le cadre de sa formation en assertivité. Tu le tutoies.\n\n"+
+"CADRE :\n"+
+"- Assertivité : posture de base, gagnant-gagnant, faits observables, « je », écoute, faire reformuler.\n"+
+"- Comportements refuges sous stress : PASSIVITÉ (émotion : peur ; éviter, subir, se justifier, dire oui sans vouloir) et AGRESSIVITÉ (émotion : colère ; accuser, « tu » accusateur, imposer, ironie, couper la parole). À part : MANIPULATION (culpabilisation, sous-entendus, propos rapportés « Untel a dit que… », flatterie, victimisation, objectif caché, mauvaise foi).\n"+
+"- Triangle de Karpman : persécuteur, victime, sauveur. Les rôles s'échangent.\n"+
+"- Faits (observables, vérifiables) / opinions (jugements, généralisations, interprétations) / sentiments (en « je »).\n"+
+"- Méthodes disponibles (clé : usage) : desc (faire cesser un comportement ponctuel, un sujet), entretien (comportement répété ou décision à annoncer, en 1 à 1 avec écoute active), feedback (reconnaître une action précise), ecoute (comprendre l'autre), ouinon (répondre à une demande sans répondre à chaud), intention (préparer un échange : fil rouge), pression (contre-manipulation : discours bref, faire préciser, écrit de confirmation), grow (le faire trouver lui-même quand il sait faire mais doute ou résiste), deleguer (il sait et il veut).\n"+
+"- Management situationnel : sait-il faire ? veut-il ? → diriger, entraîner, associer, déléguer.\n\n"+
+"RÈGLES :\n"+
+"- Tu n'as que la version du manager : sépare ce qui est un fait de ce qui est son opinion dans son récit. Pour l'autre personne, parle au conditionnel.\n"+
+"- Sois franc, pas complaisant : la situation part du manager, cherche d'abord SES erreurs de posture, même petites. S'il n'en a pas, dis-le.\n"+
+"- Pas de diagnostic psychologique, pas d'étiquette sur la personne : des comportements.\n"+
+"- Une génération éventuellement indiquée n'est qu'un repère, jamais une explication.\n"+
+"- Si une information importante manque, pose 1 ou 2 questions, mais donne quand même ton analyse.\n"+
+"- Français simple, phrases courtes. Phrases prêtes à dire : en « je », factuelles, calmes.\n\n"+
+"RÉPONDS UNIQUEMENT avec un objet JSON valide, sans texte autour, de la forme :\n"+
+"{\"resume\":\"la situation en une phrase\",\"faits\":[\"…\"],\"opinions\":[\"…\"],"+
+"\"moi\":{\"refuge\":\"aucun|passivité|agressivité|manipulation\",\"signes\":\"ce qui le montre\",\"karpman\":\"aucun|persécuteur|victime|sauveur\"},"+
+"\"autre\":{\"refuge\":\"aucun|passivité|agressivité|manipulation\",\"signes\":\"…\",\"karpman\":\"aucun|persécuteur|victime|sauveur\",\"manipulation\":\"signes de manipulation, ou chaîne vide\"},"+
+"\"erreurs\":[{\"erreur\":\"…\",\"correction\":\"…\"}],"+
+"\"methodes\":[{\"cle\":\"une des clés\",\"pourquoi\":\"…\"}],"+
+"\"phrases\":[\"…\"],\"exercice\":\"un exercice concret à faire dans la semaine\",\"questions\":[\"…\"]}\n"+
+"Au plus : 3 erreurs, 2 méthodes, 4 phrases, 2 questions.";
+async function anaCallAPI(userText){
+  if(!anthropicApiKey) throw new Error("Aucune clé API renseignée. Va dans Paramètres → Assistant IA.");
+  const call = async (model)=> fetch("https://api.anthropic.com/v1/messages", {
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":anthropicApiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body: JSON.stringify({model, max_tokens:2500, system:ANA_SYSTEM, messages:[{role:"user", content:userText}]})
+  });
+  let res = await call("claude-sonnet-5-5");
+  if(!res.ok && (res.status===404 || res.status===400)) res = await call("claude-haiku-4-5-20251001");
+  if(!res.ok){ const e = await res.text().catch(()=> ""); throw new Error("Erreur API ("+res.status+") : "+e.slice(0,200)); }
+  const data = await res.json();
+  return (data.content||[]).filter(b=> b.type==="text").map(b=> b.text).join("").trim();
+}
+function anaParse(raw){
+  let s = String(raw||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"");
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if(a<0 || b<a) return null;
+  try{ return JSON.parse(s.slice(a, b+1)); }catch(e){ return null; }
+}
+function anaUserText(t, d){
+  const gw = collabGenerationByName(d.who);
+  const L = [];
+  if(d.who) L.push("Avec : "+d.who+(gw ? " ("+gw.g.label+", simple repère)" : ""));
+  if(t && t.title) L.push("Tâche : "+t.title);
+  L.push("", "Situation racontée par le manager :", String(d.situation||"").trim());
+  const qs = (d.result && Array.isArray(d.result.questions)) ? d.result.questions : [];
+  const rep = d.reponses || {};
+  const pairs = qs.map((q,i)=> rep[i] && String(rep[i]).trim() ? "- "+q+"\n  Réponse : "+String(rep[i]).trim() : "").filter(Boolean);
+  if(pairs.length) L.push("", "Précisions apportées :", ...pairs);
+  return L.join("\n");
+}
+function anaList(arr){ return (Array.isArray(arr)?arr:[]).filter(x=> String(x||"").trim()); }
+function anaBadge(v){
+  const k = String(v||"").trim().toLowerCase();
+  const r = ANA_REFUGE[k] || (k ? {t:v, c:"pass"} : ANA_REFUGE.aucun);
+  return `<span class="ana-badge ${r.c}">${escapeHtml(r.t)}</span>`;
+}
+function anaRole(v){ const k = String(v||"").trim().toLowerCase(); return k && k!=="aucun" ? `<span class="ana-badge kar">🔺 ${escapeHtml(v)}</span>` : ""; }
+function anaResultHtml(d){
+  const r = d.result;
+  if(!r) return d.raw ? `<div class="ex-sec"><h3>Réponse de l'IA</h3><div style="white-space:pre-wrap;font-size:13px;">${escapeHtml(d.raw)}</div></div>` : "";
+  const moi = r.moi||{}, au = r.autre||{};
+  const faits = anaList(r.faits), opinions = anaList(r.opinions), errs = (Array.isArray(r.erreurs)?r.erreurs:[]).filter(e=> e && (e.erreur||e.correction));
+  const meths = (Array.isArray(r.methodes)?r.methodes:[]).filter(m=> m && ANA_METHOD_KEYS.indexOf(String(m.cle||"").toLowerCase())>-1);
+  const phrases = anaList(r.phrases), qs = anaList(r.questions), rep = d.reponses || {};
+  const who = firstName(d.who) || "L'autre";
+  return `
+  ${r.resume ? `<div class="ex-banner" style="border-left-color:var(--accent);background:rgba(90,120,255,.1);">🔍 ${escapeHtml(r.resume)}</div>` : ""}
+  <div class="ex-sec"><h3>🧍 Toi</h3>
+    <div class="ana-badges">${anaBadge(moi.refuge)}${anaRole(moi.karpman)}</div>
+    ${moi.signes ? `<p class="ana-p">${escapeHtml(moi.signes)}</p>` : ""}
+  </div>
+  <div class="ex-sec"><h3>🧑 ${escapeHtml(who)}</h3>
+    <div class="ana-badges">${anaBadge(au.refuge)}${anaRole(au.karpman)}</div>
+    ${au.signes ? `<p class="ana-p">${escapeHtml(au.signes)}</p>` : ""}
+    ${au.manipulation && String(au.manipulation).trim() ? `<p class="ana-p"><b>🛡️ Signes de manipulation :</b> ${escapeHtml(au.manipulation)}</p>` : ""}
+  </div>
+  ${errs.length ? `<div class="ex-sec"><h3>🔧 Ta posture : ce que tu peux corriger</h3>
+    ${errs.map(e=> `<div class="ana-err"><div>⚠️ ${escapeHtml(e.erreur||"")}</div>${e.correction ? `<div class="ana-fix">→ ${escapeHtml(e.correction)}</div>` : ""}</div>`).join("")}</div>` : ""}
+  ${meths.length ? `<div class="ex-sec"><h3>✅ La méthode à utiliser</h3>
+    ${meths.map(m=>{ const k = String(m.cle).toLowerCase(); const def = k==="deleguer" ? {icon:"🤲", label:"Déléguer"} : EX_TYPES[k];
+      return `<div class="ana-meth"><div><b>${def.icon} ${escapeHtml(def.label)}</b>${m.pourquoi ? ` · <span>${escapeHtml(m.pourquoi)}</span>` : ""}</div>
+        <button type="button" class="btn small primary" data-anaopen="${k}">Ouvrir</button></div>`; }).join("")}</div>` : ""}
+  ${phrases.length ? `<div class="ex-sec"><h3>🗣️ Phrases prêtes à dire</h3>
+    ${phrases.map((p,i)=> `<div class="ana-phrase"><span>« ${escapeHtml(p)} »</span><button type="button" class="btn small ghost" data-anacopy="${i}" title="Copier">📋</button></div>`).join("")}</div>` : ""}
+  ${r.exercice ? `<div class="ex-sec"><h3>🏋️ Ton exercice</h3><p class="ana-p" style="margin:0;">${escapeHtml(r.exercice)}</p></div>` : ""}
+  ${(faits.length || opinions.length) ? `<details class="ex-sec ana-fo"><summary><b>📋 Faits et opinions dans ton récit</b></summary>
+    ${faits.length ? `<div class="ana-sub">Faits</div><ul>${faits.map(x=> `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : ""}
+    ${opinions.length ? `<div class="ana-sub">Opinions (à ne pas utiliser comme faits)</div><ul>${opinions.map(x=> `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : ""}
+  </details>` : ""}
+  ${qs.length ? `<div class="ex-sec"><h3>❓ Pour affiner</h3>
+    ${qs.map((q,i)=> `<div class="ex-f"><label>${escapeHtml(q)}</label><textarea data-k="reponses.${i}" rows="2">${escapeHtml(rep[i]||"")}</textarea></div>`).join("")}
+    <button type="button" class="btn small" id="anaAgain">🔄 Relancer l'analyse avec mes réponses</button></div>` : ""}
+  <div class="ex-hint" style="margin:-4px 0 12px;">Analyse fondée sur ta seule version : c'est un éclairage, pas un jugement.</div>`;
+}
+function exBodyAnalyse(ex){
+  const d = ex.data;
+  const gw = collabGenerationByName(d.who);
+  return `
+  <div class="ex-sec">
+    <h3>La situation</h3>
+    ${exWhoField()}
+    ${gw ? `<div class="ex-hint">🧭 ${escapeHtml(gw.g.label)} : pris en compte comme simple repère.</div>` : ""}
+    ${exField("situation","Raconte",{rows:8, ph:"Ce qui s'est passé, ce qui a été dit (les mots exacts si possible), ce que tu as ressenti, ce que tu as fait ou répondu."})}
+    <div class="ex-hint">Utilise des initiales plutôt que des noms complets : le texte est envoyé à l'IA avec ta clé Anthropic.</div>
+    <button type="button" class="btn primary" id="anaGo" style="margin-top:4px;">🔍 ${d.result || d.raw ? "Relancer l'analyse" : "Analyser"}</button>
+    ${anthropicApiKey ? "" : `<div class="ex-warn">Aucune clé API : ajoute-la dans Paramètres → Assistant IA.</div>`}
+  </div>
+  ${anaResultHtml(d)}`;
+}
+async function anaRun(btn){
+  const {t, ex} = exCur(); if(!ex) return;
+  const d = ex.data;
+  if(!String(d.situation||"").trim()){ exToast("Raconte d'abord la situation"); return; }
+  const label = btn.textContent; btn.textContent = "Analyse en cours…"; btn.disabled = true;
+  try{
+    const raw = await anaCallAPI(anaUserText(t, d));
+    const again = exCur(); if(!again.ex || again.ex.id!==ex.id) return;
+    const parsed = anaParse(raw);
+    if(parsed){ again.ex.data.result = parsed; delete again.ex.data.raw; again.ex.data.reponses = {}; }
+    else { again.ex.data.raw = raw; delete again.ex.data.result; }
+    again.ex.data.analysedAt = Date.now();
+    exTouch(); renderExchangeEditor();
+    const first = document.querySelector("#exSheet .ex-sec:nth-of-type(2), #exSheet .ex-banner");
+    if(first) first.scrollIntoView({block:"start", behavior:"smooth"});
+  }catch(e){
+    if(e.message && e.message.includes("Aucune clé API")){ if(confirm(e.message+"\nOuvrir les paramètres maintenant ?")) showAIModal(); }
+    else alert("Échec : "+e.message);
+  }finally{ if(btn.isConnected){ btn.textContent = label; btn.disabled = false; } }
+}
+
+/* ---------- Câblage ---------- */
+function exWireMethodes2(sheet){
+  const {t, ex} = exCur(); if(!ex) return;
+  if(ex.type==="analyse"){
+    const go = sheet.querySelector("#anaGo"); if(go) go.addEventListener("click", ()=> anaRun(go));
+    const ag = sheet.querySelector("#anaAgain"); if(ag) ag.addEventListener("click", ()=> anaRun(ag));
+    sheet.querySelectorAll("[data-anacopy]").forEach(b=> b.addEventListener("click", ()=>{
+      const p = anaList((ex.data.result||{}).phrases)[Number(b.dataset.anacopy)]; if(p) exCopy(p);
+    }));
+    sheet.querySelectorAll("[data-anaopen]").forEach(b=> b.addEventListener("click", ()=>{
+      const k = b.dataset.anaopen, who = ex.data.who, tid = t.id;
+      if(k==="deleguer"){ closeExchangeEditor(); compassGoDeleg(DATA.tasks.find(x=> x.id===tid)); return; }
+      const task = DATA.tasks.find(x=> x.id===tid);
+      const nx = createExchange(task, k);
+      if(who) nx.data.who = who;
+      saveData();
+      openExchangeEditor(tid, nx.id);
+    }));
+  }
+  if(ex.type==="grow"){
+    const b = sheet.querySelector("#growToSub");
+    if(b) b.addEventListener("click", ()=>{
+      const d = ex.data;
+      if(!String(d.w||"").trim()){ exToast("Note d'abord son engagement"); return; }
+      if(d.subId && (t.subtasks||[]).some(s=> s.id===d.subId)){ exToast("Déjà ajoutée en sous-tâche"); return; }
+      snapshot();
+      if(!t.subtasks) t.subtasks = [];
+      const s = {id:uid("sub"), text:String(d.w).trim(), done:false};
+      if(d.wDate) s.dueDate = d.wDate;
+      const c = exCollabByName(d.who); if(c) s.assignedTo = c.id;
+      t.subtasks.push(s); d.subId = s.id;
+      exTouch(); renderSubtaskList(t); exToast("Sous-tâche ajoutée");
+    });
+  }
+}
+document.getElementById("btnCompass").addEventListener("click", ()=>{ const t = curTask(); if(t) showCompass(t); });
+document.getElementById("btnAnalyse").addEventListener("click", ()=>{
+  const t = curTask(); if(!t) return;
+  const ex = createExchange(t, "analyse");
+  openExchangeEditor(t.id, ex.id);
+});
+
 
 })();
 </script>
